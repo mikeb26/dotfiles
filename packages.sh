@@ -1,6 +1,7 @@
 #!/bin/bash
 # packages.sh: install the Debian 13 packages the configs in this
-# repository rely on, plus Ghostty, which Debian 13 does not package.
+# repository rely on, plus Ghostty and Claude Code, which Debian 13 does
+# not package.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 #
@@ -8,7 +9,8 @@
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
-# packages, and installing Ghostty. -n only shows what it would do.
+# packages, and installing Ghostty. It also asks before installing Claude
+# Code, which goes in your home directory. -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
 # firefox-esr loses no bookmarks; run ./install.sh firefox after the
@@ -29,7 +31,8 @@ bash-completion     bash: completion
 bc                  bash: sysinfo banner arithmetic
 sysstat             bash: sysinfo banner CPU use (mpstat)
 lm-sensors          bash: sysinfo banner CPU temperature
-curl                bash: sysinfo banner weather and public IP
+curl                bash: sysinfo banner weather and public IP; installs Claude Code
+jq                  claude: preferences in ~/.claude.json
 tmux                bash: tmux, screen and byobu
 awscli              bash: AWS helpers
 freerdp3-x11        bash: rd
@@ -58,6 +61,8 @@ x11-xserver-utils   x11: xset, xrdb
 x11-xkb-utils       x11: setxkbmap
 xinput              x11: trackball settings
 autocutsel          x11: one clipboard
+xscreensaver        xscreensaver
+xscreensaver-data   xscreensaver: galaxy
 dropbox             bash: Dropbox status check, from the Dropbox APT repository
 '
 
@@ -212,5 +217,21 @@ else
     read -r -p "Install Ghostty with $ghostty_installer? [y/N] " answer
     if [[ $answer == [Yy]* ]]; then
         bash -c "$(curl -fsSL "$ghostty_installer")"
+    fi
+fi
+
+# Claude Code: the native installer Anthropic recommends
+# (https://code.claude.com/docs/en/setup). It installs for this user only,
+# without sudo, as ~/.local/bin/claude, and Claude Code then updates itself.
+# A new install may not be in PATH until the next shell.
+claude_installer=https://claude.ai/install.sh
+if command -v claude >/dev/null || [ -x ~/.local/bin/claude ]; then
+    echo "Claude Code is installed."
+elif [ -n "$dry_run" ]; then
+    echo "Would install Claude Code with $claude_installer"
+else
+    read -r -p "Install Claude Code with $claude_installer? [y/N] " answer
+    if [[ $answer == [Yy]* ]]; then
+        curl -fsSL "$claude_installer" | bash
     fi
 fi

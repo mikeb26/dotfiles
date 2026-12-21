@@ -2,7 +2,7 @@
 # install.sh: install the configs in this repository into your home
 # directory, replacing what is there.
 #
-#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11]
+#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
 #
 # It asks whether to copy the files or symlink them to this repository,
 # this machine's desktop scale (2x for a 4K-class screen), and which
@@ -19,6 +19,11 @@
 
 set -euo pipefail
 
+# Hosts whose screen saver is galaxy instead of a blank screen (short
+# names, lower case), and the command they run.
+galaxy_hosts=(hammer mouse sati vishnu)
+galaxy_command='galaxy --root --delay 21311 --count -3 --cycles 318 --no-spin --fps'
+
 repo=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 backup=$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
@@ -28,13 +33,13 @@ mode=
 scale=
 scale_file=$config_home/desktop-scale
 parts=()
-all_parts=(fonts bash sysctl emacs git gdb ghostty htop btop gtk firefox kde lxqt xfwm4 x11)
+all_parts=(fonts bash claude sysctl emacs git gdb ghostty htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
 backed_up=0
 placed=0
 
 usage()
 {
-    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11]" >&2
+    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
     exit 2
 }
 
@@ -198,6 +203,68 @@ install_bash()
         say "make ~/.bash_creds readable only by you"
         run chmod 600 ~/.bash_creds
     fi
+}
+
+# Only settings.json: the rest of ~/.claude is Claude Code's own state.
+# So is most of ~/.claude.json, which Claude Code rewrites as it runs, so
+# only the keys in claude/claude.json are set there, the same for
+# copy and link. If the file isn't there yet, Claude Code is run once
+# first, to create it.
+install_claude()
+{
+    echo "claude:"
+    place claude/settings.json ~/.claude/settings.json
+
+    local want=$repo/claude/claude.json dest=~/.claude.json
+    local cur='{}' changes line tmp claude
+    if ! command -v jq >/dev/null; then
+        say "skipped $dest: jq is not installed"
+        return
+    fi
+    [ -L "$dest" ] && dest=$(readlink -f "$dest")
+    if [ ! -s "$dest" ]; then
+        # just installed, it may not be in PATH yet
+        claude=$(command -v claude || echo ~/.local/bin/claude)
+        if [ ! -x "$claude" ]; then
+            say "skipped $dest: Claude Code is not installed; run"
+            say "      ./packages.sh, then install again"
+            return
+        fi
+        # auth status needs no login or terminal; it fails when not
+        # logged in, but creates the file all the same
+        say "run Claude Code once to create $dest"
+        run "$claude" auth status </dev/null >/dev/null 2>&1 || true
+        if [ -z "$dry_run" ] && [ ! -s "$dest" ]; then
+            say "skipped $dest: Claude Code did not create it"
+            return
+        fi
+    fi
+    [ -s "$dest" ] && cur=$(cat "$dest")
+    if ! changes=$(jq -r --slurpfile want "$want" '. as $cur | $want[0]
+            | to_entries[] | select($cur[.key] != .value)
+            | "\(.key) \(.value | tojson) (was \($cur[.key] | tojson))"' \
+            <<<"$cur" 2>/dev/null); then
+        say "skipped $dest: it is not valid JSON"
+        return
+    fi
+    [ -n "$changes" ] || return 0
+
+    # Copy rather than move it to the backup, and replace it in one step,
+    # so a running Claude Code never finds it missing or half written.
+    if [ -e "$dest" ]; then
+        say "back up $dest"
+        run mkdir -p "$backup"
+        run cp -p "$dest" "$backup/.claude.json"
+        backed_up=1
+    fi
+    while IFS= read -r line; do
+        say "set $line in $dest"
+    done <<<"$changes"
+    [ -z "$dry_run" ] || return 0
+
+    tmp=$(mktemp "$dest.XXXXXX")    # readable only by you
+    jq --slurpfile want "$want" '. + $want[0]' "$dest" >"$tmp"
+    mv "$tmp" "$dest"
 }
 
 # install_sysctl: save the kernel settings bash/bashrc.d/75-sysctl.bash
@@ -649,6 +716,59 @@ install_x11()
     place x11/Xresources ~/.Xresources
 }
 
+# xscreensaver_galaxy FILE: print the xscreensaver config FILE changed to
+# run only galaxy, as $galaxy_command. "selected" is galaxy's position in
+# the programs list, counting from 0. Fails if galaxy is not in the list.
+xscreensaver_galaxy()
+{
+    awk -v cmd="$galaxy_command" '
+    # an entry ends with \n\ and may be continued over several lines
+    function ends() { return $0 ~ /\\n\\$/ }
+    FNR == 1 { pass++; inlist = 0 }
+    pass == 1 {
+        if (inlist && /^[ \t]*$/) inlist = 0
+        if (inlist && !cont && /^[- \t]*galaxy[ \t]/ && !line) { line = FNR; sel = n }
+        if (inlist) { cont = !ends(); if (!cont) n++ }
+        if (/^programs:/) inlist = 1
+        next
+    }
+    FNR == 1 && !line { exit 1 }
+    /^mode:/     { print "mode:\t\tone"; next }
+    /^selected:/ { print "selected:\t" sel; next }
+    FNR == line  { print "\t\t\t\t" cmd "\t\\n\\"; skip = !ends(); next }
+    skip         { skip = !ends(); next }
+    { print }' "$1" "$1"
+}
+
+# xscreensaver-settings rewrites ~/.xscreensaver, and the file depends on
+# the host, so it is always copied.
+install_xscreensaver()
+{
+    echo "xscreensaver:"
+    local mode=copy host dest=~/.xscreensaver tmp
+    host=$(uname -n)
+    host=${host%%.*}
+    if [[ " ${galaxy_hosts[*]} " != *" ${host,,} "* ]]; then
+        place xscreensaver/xscreensaver "$dest"
+        return
+    fi
+
+    tmp=$(mktemp)
+    if ! xscreensaver_galaxy "$repo/xscreensaver/xscreensaver" >"$tmp"; then
+        rm -f "$tmp"
+        say "skipped: galaxy is not in xscreensaver/xscreensaver"
+        return
+    fi
+    if [ -L "$dest" ] || ! cmp -s "$tmp" "$dest"; then
+        if [ -e "$dest" ] || [ -L "$dest" ]; then
+            backup "$dest"
+        fi
+        say "write $dest: xscreensaver/xscreensaver with galaxy, for $host"
+        run install -m 0644 "$tmp" "$dest"
+    fi
+    rm -f "$tmp"
+}
+
 # ask PROMPT DEFAULT: read y or n
 ask()
 {
@@ -663,7 +783,7 @@ while [ $# -gt 0 ]; do
         -n) dry_run=1 ;;
         copy|link) mode=$1 ;;
         1x|2x) scale=${1%x} ;;
-        fonts|bash|sysctl|emacs|git|gdb|ghostty|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11) parts+=("$1") ;;
+        fonts|bash|claude|sysctl|emacs|git|gdb|ghostty|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
         *) usage ;;
     esac
     shift

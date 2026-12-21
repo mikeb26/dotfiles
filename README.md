@@ -5,6 +5,7 @@ Mike's configuration, one directory per program:
 ```
 fonts/   JetBrowns Mono, the default font everywhere
 bash/    ~/.bashrc and friends, split into bashrc.d/
+claude/  Claude Code: settings, and opening in the agents view
 emacs/   ~/.emacs.d: early-init.el, init.el, init.d/
 git/     git config, tkdiff and its histogram diff
 gdb/     gdb: saved history, pretty structs, debug symbols, Go helpers
@@ -18,6 +19,7 @@ lxqt/    LXQt settings that differ from Debian's defaults
 xfwm4/   xfwm4 window manager settings that differ from the defaults
 x11/     ~/.xsessionrc and ~/.Xresources: mouse, keyboard, one clipboard,
          desktop scale
+xscreensaver/ ~/.xscreensaver: blank screen, or galaxy on some hosts
 ```
 
 ## Look and feel
@@ -61,7 +63,8 @@ and asks before installing them with sudo. Firefox and Dropbox come
 from Mozilla's and Dropbox's own APT repositories, which it adds after
 checking their signing keys; Mozilla's Firefox replaces Debian's
 firefox-esr. Ghostty is not in Debian 13; it offers
-the community package that Ghostty's install page points to.
+the community package that Ghostty's install page points to. Claude Code
+comes from Anthropic's own installer, into `~/.local/bin` without sudo.
 `./packages.sh -n` only lists.
 
 ## Install
