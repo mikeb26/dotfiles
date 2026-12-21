@@ -46,6 +46,16 @@ function sysinfo()
     hName=$(hostname -f)
     osStr=$(cat /etc/issue | sed 's/ \\n//' | sed 's/ \\l//')
     kernVer=$(uname -r)
+    # Newest kernel image in /boot; if it sorts above the running one,
+    # an upgrade was installed and a reboot is needed to use it.
+    newKernVer=$(command ls /boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||' | sort -V | tail -1)
+    if [[ -n "$newKernVer" && "$newKernVer" != "$kernVer" &&
+          "$(printf '%s\n' "$kernVer" "$newKernVer" | sort -V | tail -1)" == "$newKernVer" ]]
+    then
+        kernStr="kernel-$kernVer, REBOOT NEEDED for kernel-$newKernVer"
+    else
+        kernStr="kernel-$kernVer"
+    fi
     dateStr=$(/usr/bin/date +'%a %b %e %l:%M%P %Z %Y')
     uptimeStr=$(uptime -p)
     storStr=$(command df -h | grep -v loop | grep -v tmpfs | grep -v udev | grep -v efivarfs | sed 's/^/          /')
@@ -57,7 +67,7 @@ function sysinfo()
 
     echo ""
     echo "       Host:   $hName (priv:$privIp pub:$pubIp)"
-    echo "       OS:     $osStr (kernel-$kernVer)"
+    echo "       OS:     $osStr ($kernStr)"
     echo "       Date:   $dateStr"
     echo "       Uptime: $uptimeStr"
     echo "       CPU:"
