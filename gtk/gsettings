@@ -1,0 +1,23 @@
+# GTK settings that differ from GTK's defaults.
+#
+# install.sh resets every key of each schema named on a "reset" line to
+# GTK's default, except for the keys set below it, which it sets.
+#
+#   reset SCHEMA
+#   SCHEMA KEY VALUE        (VALUE in gsettings syntax)
+
+# File open/save dialogs
+reset org.gtk.Settings.FileChooser
+reset org.gtk.gtk4.Settings.FileChooser
+org.gtk.Settings.FileChooser sort-directories-first true
+
+# Desktop look, read by libadwaita apps through the desktop portal, and
+# by GNOME apps: dark, JetBrowns Mono 12, Papirus-Dark icons
+reset org.gnome.desktop.interface
+org.gnome.desktop.interface color-scheme 'prefer-dark'
+org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+org.gnome.desktop.interface font-name 'JetBrowns Mono 12'
+org.gnome.desktop.interface document-font-name 'JetBrowns Mono 12'
+org.gnome.desktop.interface monospace-font-name 'JetBrowns Mono 12'
+org.gnome.desktop.interface cursor-size 24

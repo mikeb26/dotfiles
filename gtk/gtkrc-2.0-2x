@@ -1,0 +1,5 @@
+# GTK 2 can't scale. At 2x, ~/.xsessionrc has it read this after
+# ~/.gtkrc-2.0 for the same sizes as everything else.
+gtk-font-name="JetBrowns Mono 24"
+gtk-cursor-theme-size=48
+gtk-icon-sizes="gtk-menu=32,32:gtk-button=32,32:gtk-small-toolbar=32,32:gtk-large-toolbar=48,48:gtk-dnd=64,64:gtk-dialog=96,96"

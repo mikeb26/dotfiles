@@ -1,0 +1,71 @@
+set prefsFileVersion {4.2}
+define autocenter {1}
+define autoselect {0}
+define bytetag {-background #2b4766 -foreground #ffffff}
+define chgtag {-background #262210 -foreground #ffffb6}
+define colorcbs {0}
+define currtag {-background #b5d5ff -foreground #000000}
+define deltag {-background #2a1215 -foreground #f07178}
+define diffcmd {histdiff}
+define difftag {-background #1b2230}
+define editor {emacs}
+define fancyButtons {0}
+define filetypes {{{All Files} *} {{Text Files} .txt} {{TclFiles} .tcl}}
+define geometry {100x36}
+define ignoreblanks {0}
+define ignoreblanksopt {-b}
+define inlinetag {-background #192b42 -foreground #96cafe}
+define instag {-background #142614 -foreground #a8ff60}
+define overlaptag {-background #3a3520}
+define showcbs {1}
+define showinline1 {0}
+define showinline2 {1}
+define showlineview {0}
+define showln {1}
+define showmap {1}
+define syncscroll {1}
+define tabstops {8}
+define tagcbs {0}
+define tagln {0}
+define tagtext {1}
+# Tk ignores the desktop's scale: 24 points at 2x (GDK_SCALE), else 12
+define textopt "-background #07080a -foreground #bfbdb6 -font {{JetBrowns Mono} [expr {[info exists ::env(GDK_SCALE)] && $::env(GDK_SCALE) eq {2} ? 24 : 12}]} -wrap none"
+define tmpdir {/tmp}
+define toolbarIcons {1}
+define customCode {
+    # Ghostty's look for menus, buttons and scrollbars, JetBrowns Mono
+    # everywhere, and focus follows the mouse between tkdiff's panes.
+    # Fonts and scrollbars are doubled at 2x.
+    set big [expr {[info exists ::env(GDK_SCALE)] && $::env(GDK_SCALE) eq {2} ? 2 : 1}]
+    tk_setPalette background #0f131a foreground #bfbdb6 \
+        activeBackground #1b2230 activeForeground #ffffff \
+        selectBackground #b5d5ff selectForeground #000000 \
+        highlightColor #b5d5ff insertBackground #bfbdb6 \
+        troughColor #07080a disabledForeground #626a73
+    foreach f {TkDefaultFont TkTextFont TkMenuFont TkHeadingFont TkCaptionFont
+               TkSmallCaptionFont TkIconFont TkTooltipFont TkFixedFont} {
+        catch {font configure $f -family {JetBrowns Mono} -size [expr {12 * $big}]}
+    }
+    option add *Scrollbar.width [expr {11 * $big}]
+    proc widen_scrollbars {w width} {
+        if {[winfo class $w] eq {Scrollbar}} {$w configure -width $width}
+        foreach c [winfo children $w] {widen_scrollbars $c $width}
+    }
+    widen_scrollbars . [expr {11 * $big}]
+    if {$big == 2} {
+        # the toolbar's icons, twice the size
+        foreach i [image names] {
+            if {[image type $i] ne {photo} || [string match ::tk::* $i]} continue
+            set copy [image create photo]
+            $copy copy $i
+            $i configure -width [expr {2 * [image width $copy]}] -height [expr {2 * [image height $copy]}]
+            $i blank
+            $i copy $copy -zoom 2
+            image delete $copy
+        }
+    }
+    tk_focusFollowsMouse
+    after 150 {
+        catch {exec wmctrl -x -r tkdiff.Tkdiff -b add,maximized_vert,maximized_horz}
+    }
+}

@@ -1,0 +1,16 @@
+# Byte-compiled / native-compiled
+*.elc
+*.eln
+eln-cache/
+
+# Backup and auto-save files
+*~
+\#*\#
+.\#*
+auto-save-list/
+
+# Emacs state
+.emacs.desktop*
+
+# per-machine settings
+init.d/90-local-*.el

@@ -1,0 +1,16 @@
+! ~/.Xresources: merged by the display manager at X session start, for
+! plain X programs and the X pointer. Ghostty's look: JetBrowns Mono on
+! Ayu dark. ~/.xsessionrc sets the sizes, which depend on the scale.
+
+Xcursor.theme: Adwaita
+
+Xft.antialias: true
+Xft.hinting: true
+Xft.hintstyle: hintslight
+Xft.rgba: rgb
+
+XTerm*faceName: JetBrowns Mono
+XTerm*background: #07080a
+XTerm*foreground: #bfbdb6
+XTerm*highlightColor: #b5d5ff
+XTerm*highlightTextColor: #000000

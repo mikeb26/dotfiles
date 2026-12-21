@@ -1,0 +1,17 @@
+# The "Ayu" xfwm4 theme: xfwm4's Default title bars and borders
+# (Default-xhdpi's at 2x),
+# with Ghostty's colors in place of the ones xfwm4 takes from GTK.
+# The focused window's title is bold white and the
+# others are dim.
+#
+#   COLOR VALUE     (the color names Default's images use)
+
+active_color_2      #131721
+active_mid_2        #131721
+active_hilight_2    #1b2230
+active_shadow_2     #000000
+active_text_color   #ffffff
+inactive_color_2    #07080a
+inactive_mid_2      #07080a
+inactive_shadow_2   #000000
+inactive_text_color #626a73

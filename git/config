@@ -1,0 +1,77 @@
+# Shared git settings: install as ~/.config/git/config.
+#
+# Git reads ~/.gitconfig after this file, so per-machine settings go
+# there and win, such as safe.directory entries. Commits are signed only
+# on machines whose ~/.gitconfig sets a key and turns signing on:
+#
+#   [user]
+#   	signingkey = KEYID
+#   [commit]
+#   	gpgsign = true
+#
+# `git config --global` writes to ~/.gitconfig when it exists, keeping
+# this file unchanged.
+
+[core]
+	autocrlf = false
+	pager = less
+[branch]
+	autosetupmerge = true
+[pull]
+	# only fast-forward; anything else is an error, never a merge or rebase
+	ff = only
+[user]
+	name = Mike Brown
+	email = github@torvosoft.com
+[diff]
+	tool = tkdiff-utf8
+	algorithm = histogram
+	colorMoved = default
+[difftool "tkdiff-utf8"]
+	cmd = env LC_ALL=C.UTF-8 tkdiff "$LOCAL" "$REMOTE"
+[rerere]
+	enabled = 1
+	autoUpdate = true
+[alias]
+	b = !"git br | grep -v 'attic/' | grep -v upstream"
+	br = !"git branch -a -v | sed 's/\t/ /g' | cut -c1-80 | grep -v HEAD"
+	st = !"git log -1 --oneline; git status --ignore-submodules=dirty --short --untracked-files=all"
+	d = difftool -y
+	chpk = "cherry-pick -x"
+	lg = !"git log -16 --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%aE>%Creset' --abbrev-commit --date=relative && echo ''"
+	wip = "commit -a -m 'WIP'"
+	f = fetch --all
+	l = log -30 --oneline
+	u = ls-files --others --exclude-standard
+	stat = show --stat --oneline
+	g = !"git tag -d good >/dev/null 2>&1; git tag good; git st"
+[log]
+	follow = true
+[fetch]
+	prune = true
+[merge]
+	conflictstyle = zdiff3
+[init]
+	defaultBranch = main
+[color]
+	ui = auto
+[color "status"]
+	added = green bold
+	changed = yellow
+	untracked = yellow bold
+	branch = blue bold
+[color "branch"]
+	current = green
+	local = blue
+	remote = yellow
+[color "decorate"]
+	HEAD = cyan bold
+	branch = bold green
+	remoteBranch = green
+	tag = blue bold
+[color "diff"]
+	meta = yellow bold
+	frag = blue bold
+	old = red
+	new = green
+	whitespace = red reverse

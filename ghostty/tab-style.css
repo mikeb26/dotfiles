@@ -1,0 +1,23 @@
+tabbar tabbox {
+  min-height: 22px;
+}
+
+tabbar tabbox tab {
+  padding: 2px 6px;
+}
+
+tabbar tabbox tab label {
+  font-size: 12px;
+  color: #626a73;
+  font-weight: normal;
+}
+
+tabbar tabbox tab:hover label {
+  color: #bfbdb6;
+}
+
+/* dark on the ice-blue that gtk-4.0/gtk.css gives selected things */
+tabbar tabbox tab:selected label {
+  color: #07080a;
+  font-weight: bold;
+}

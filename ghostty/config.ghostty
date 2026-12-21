@@ -1,0 +1,49 @@
+# This is the configuration file for Ghostty.
+#
+# Run `ghostty +show-config --default --docs` to view a list of
+# all available config options and their default values.
+#
+# Additionally, each config option is also explained in detail
+# on Ghostty's website, at https://ghostty.org/docs/config.
+#
+font-family = JetBrowns Mono
+# 12 points; ~/.xsessionrc doubles the whole desktop on large screens
+font-size = 12
+
+window-width = 200
+window-height = 50
+maximize = true
+cursor-style = block
+copy-on-select = both
+# The default, a menu, also selects (and so copies) the word under the
+# mouse. This turns off both.
+right-click-action = ignore
+# Focus the split under the mouse, like xfwm4 does for windows
+focus-follows-mouse = true
+gtk-single-instance = true
+shell-integration-features = no-cursor,no-title
+gtk-titlebar = false
+
+# 1. Start with Ayu as the foundation
+theme = Ayu
+
+# 2. Background: Darker than Ayu (#0b0e14), slightly lighter than IR Black (#000000)
+background = #07080a
+
+# 3. Highlighting: IR Black's crisp ice-blue selection with black text
+selection-background = #b5d5ff
+selection-foreground = #000000
+
+# 4. Quoted strings: IR Black's softer pastel-lime green (ANSI Green & Bright Green)
+palette = 2=#a8ff60
+palette = 10=#cfffab
+
+# Pastel / Post-it yellows
+palette = 3=#ffffb6
+palette = 11=#ffffcc
+
+# 5. Lighter blues: IR Black's sky blues (ANSI Blue & Bright Blue)
+palette = 4=#96cafe
+palette = 12=#b5dcff
+
+gtk-custom-css = ~/.config/ghostty/tab-style.css

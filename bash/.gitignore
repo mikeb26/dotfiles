@@ -1,0 +1,6 @@
+# per-machine settings
+bashrc.d/[0-9][0-9]-local*.bash
+
+# private: AWS account names, Bopmatic aliases
+bashrc.d/25-aws-accounts.bash
+bashrc.d/65-bopmatic.bash

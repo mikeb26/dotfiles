@@ -1,0 +1,20 @@
+# gdb settings that differ from gdb's defaults.
+
+# One command history for every project, kept between sessions
+set history save on
+set history filename ~/.gdb_history
+set history size 10000
+set history remove-duplicates unlimited
+
+# Structs one field per line
+set print pretty on
+
+# No "Type <RET> for more"; the terminal has scrollback
+set pagination off
+
+# Download debug symbols for Debian's libraries from debuginfod.debian.net
+# without asking each session
+set debuginfod enabled on
+
+# Go's helpers for goroutines, maps and slices (Go from go.dev in /usr/local/go)
+add-auto-load-safe-path /usr/local/go/src/runtime

@@ -1,0 +1,23 @@
+# xfwm4 settings that differ from its defaults: /usr/share/xfwm4/defaults
+# overridden by /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml.
+#
+#   PROPERTY TYPE VALUE      (as for xfconf-query -c xfwm4)
+#
+# install.sh removes every other property from the xfwm4 channel, so
+# xfwm4 uses its default for it.
+
+# Focus follows the mouse, at once; new windows don't take focus
+/general/click_to_focus bool false
+/general/focus_delay int 0
+/general/focus_new bool false
+
+# Move windows as an outline; no workspace switch at the screen edge
+/general/box_move bool true
+/general/wrap_windows bool false
+
+# Alt+Tab cycles through windows on all workspaces
+/general/cycle_workspaces bool true
+
+# Ghostty's look: the Ayu title bars from xfwm4/theme, JetBrowns Mono
+/general/theme string Ayu
+/general/title_font string JetBrowns Mono Bold 12

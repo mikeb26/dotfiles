@@ -1,0 +1,72 @@
+# ~/.xsessionrc: sourced by Debian's /etc/X11/Xsession (sh) once at X
+# session start, whichever display manager is used, after ~/.Xresources
+# is merged. (~/.xprofile is not read: Debian's SDDM skips it.) The shell
+# environment from ~/.bashrc is already loaded: SDDM starts the session
+# through `bash --login`.
+#
+# Re-run by hand with the bash command xmouse (or xi).
+
+# Xsession runs with `set -e`, where any failing command would end the
+# login. Everything is in functions called with `|| :`, which turns that
+# off inside them.
+
+# Desktop scale, 1 or 2, which install.sh asks for and keeps in
+# ~/.config/desktop-scale. GTK 3, GTK 4 and Qt programs scale themselves,
+# so their fonts are 12 points in every config. These don't, and get
+# doubled sizes: GTK 2, xterm and the X pointer here, Emacs and tkdiff in
+# their own configs, which read GDK_SCALE.
+xsession_scale()
+{
+    desktop_scale=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/desktop-scale" 2>/dev/null)
+    [ "$desktop_scale" = 2 ] || desktop_scale=1
+    export GDK_SCALE=$desktop_scale QT_SCALE_FACTOR=$desktop_scale
+    export XCURSOR_SIZE=$((24 * desktop_scale))
+    if [ "$desktop_scale" = 2 ]; then
+        export GTK2_RC_FILES="/etc/gtk-2.0/gtkrc:$HOME/.gtkrc-2.0:$HOME/.gtkrc-2.0-2x"
+    fi
+    xrdb -merge <<EOF
+Xcursor.size: $((24 * desktop_scale))
+XTerm*faceSize: $((12 * desktop_scale))
+EOF
+    unset desktop_scale
+}
+
+xsession_input()
+{
+    # Mouse acceleration 5/4, threshold 4 pixels
+    xset mouse 5 4
+
+    # Trackballs: Kensington Orbit Fusion gets a gentler speed; other
+    # Logitech/Kensington trackballs (except the USB Orbit) get middle-button
+    # emulation, by pressing both buttons, and full speed.
+    xmouse_devid=$(xinput list | grep -E 'Logitech|Kensington' | head -1 | cut -f2 -d= | sed 's/\t/ /g' | cut -f1 -d' ')
+    xmouse_model=$(xinput list | grep -E Kensington | head -1 | sed 's/.*Kensington //' | sed 's/id.*//' | sed 's/[ \t]*$//')
+    if [ -n "$xmouse_devid" ]; then
+        if [ "$xmouse_model" = "Orbit Fusion Wireless Trackball" ]; then
+            xinput set-prop "$xmouse_devid" 'libinput Accel Speed' 0.5
+        elif [ "$xmouse_model" != "USB Orbit" ]; then
+            xinput set-prop "$xmouse_devid" 'libinput Middle Emulation Enabled' 1
+            xinput set-prop "$xmouse_devid" 'libinput Accel Speed' 1
+        fi
+    fi
+    unset xmouse_devid xmouse_model
+
+    # Caps Lock is another Ctrl
+    setxkbmap -layout us -option ctrl:nocaps
+}
+
+xsession_clipboard()
+{
+    # One clipboard: autocutsel keeps the selection (PRIMARY) and the
+    # clipboard (CLIPBOARD) the same, so selecting copies and middle-click
+    # and Ctrl+V paste the same text. Started once; xmouse leaves it running.
+    if command -v autocutsel >/dev/null && ! pgrep -u "$(id -u)" -x autocutsel >/dev/null; then
+        autocutsel -fork
+        autocutsel -selection PRIMARY -fork
+    fi
+}
+
+xsession_scale || :
+xsession_input || :
+xsession_clipboard || :
+unset -f xsession_scale xsession_input xsession_clipboard

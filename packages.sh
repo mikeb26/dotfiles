@@ -1,0 +1,216 @@
+#!/bin/bash
+# packages.sh: install the Debian 13 packages the configs in this
+# repository rely on, plus Ghostty, which Debian 13 does not package.
+# Firefox and Dropbox come from Mozilla's and Dropbox's own APT
+# repositories; Mozilla's Firefox replaces Debian's firefox-esr.
+#
+#   ./packages.sh [-n]
+#
+# It asks before each change that needs sudo: adding the Mozilla and
+# Dropbox repositories and removing Debian's Firefox, installing the missing
+# packages, and installing Ghostty. -n only shows what it would do.
+#
+# Firefox keeps its profiles in your home directory, so removing
+# firefox-esr loses no bookmarks; run ./install.sh firefox after the
+# first start of Mozilla's Firefox, which may make a new profile.
+#
+# The dropbox package is only a launcher: run `dropbox start -i` once to
+# download Dropbox itself into ~/.dropbox-dist, and sign in.
+#
+# Not here: Go (installed from go.dev into /usr/local/go) and gopls
+# (go install golang.org/x/tools/gopls@latest), and per-machine tools
+# such as zfsutils-linux and mdadm.
+
+set -euo pipefail
+
+# Each line: a package, then what needs it.
+packages='
+bash-completion     bash: completion
+bc                  bash: sysinfo banner arithmetic
+sysstat             bash: sysinfo banner CPU use (mpstat)
+lm-sensors          bash: sysinfo banner CPU temperature
+curl                bash: sysinfo banner weather and public IP
+tmux                bash: tmux, screen and byobu
+awscli              bash: AWS helpers
+freerdp3-x11        bash: rd
+mpv                 bash: rip
+xdg-utils           bash: pdf, lockscr; LXQt
+okular              bash: pdf (set as the PDF reader with xdg-mime)
+emacs               emacs
+htop                htop
+btop                btop
+git                 git
+gnupg               git: signed commits
+less                git: pager
+tkcvs               git: tkdiff
+gdb                 gdb
+wmctrl              git: tkdiff opens maximized
+fontconfig          fonts: JetBrowns Mono as the default font
+libglib2.0-bin      gtk: gsettings
+gnome-themes-extra  gtk: Adwaita-dark for GTK 2 and 3
+papirus-icon-theme  gtk, lxqt, kde: Papirus-Dark icons
+adwaita-icon-theme  gtk, lxqt, x11: the mouse pointer
+firefox             firefox, from the Mozilla APT repository
+lxqt                lxqt
+xfwm4               xfwm4
+xfconf              xfwm4: xfconf-query
+x11-xserver-utils   x11: xset, xrdb
+x11-xkb-utils       x11: setxkbmap
+xinput              x11: trackball settings
+autocutsel          x11: one clipboard
+dropbox             bash: Dropbox status check, from the Dropbox APT repository
+'
+
+dry_run=
+case ${1:-} in
+    -n) dry_run=1 ;;
+    '') ;;
+    *) echo "Usage: $0 [-n]" >&2; exit 2 ;;
+esac
+
+# installed PACKAGE: true if PACKAGE is installed
+installed()
+{
+    dpkg-query -W -f '${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'
+}
+
+# add_repo NAME KEY_URL FINGERPRINT KEY SOURCE TEXT [PIN PINTEXT]: add
+# an APT repository. Download its signing key from KEY_URL and install it
+# at KEY only if its fingerprint is FINGERPRINT, write TEXT to the source
+# file SOURCE, and PINTEXT to the preferences file PIN, if given.
+add_repo()
+{
+    local name=$1 key_url=$2 fingerprint=$3 key=$4 source=$5 text=$6
+    local pin=${7:-} pintext=${8:-} tmp gnupg fpr
+    command -v curl >/dev/null && command -v gpg >/dev/null ||
+        sudo apt-get install curl gnupg
+    tmp=$(mktemp)
+    gnupg=$(mktemp -d)     # so checking the key leaves ~/.gnupg alone
+    curl -fsSL "$key_url" -o "$tmp"
+    fpr=$(gpg --homedir "$gnupg" --show-keys --with-colons "$tmp" 2>/dev/null |
+          awk -F: '$1 == "fpr" { print $10; exit }')
+    rm -rf "$gnupg"
+    if [ "$fpr" != "$fingerprint" ]; then
+        echo "$name's key has fingerprint '$fpr', not $fingerprint: not added." >&2
+        rm -f "$tmp"
+        return 1
+    fi
+    sudo install -d -m 0755 "${key%/*}"
+    sudo install -m 0644 "$tmp" "$key"
+    rm -f "$tmp"
+    printf '%s\n' "$text" | sudo tee "$source" >/dev/null
+    if [ -n "$pin" ]; then
+        printf '%s\n' "$pintext" | sudo tee "$pin" >/dev/null
+    fi
+}
+
+# Mozilla's APT repository, as in "Install Firefox on Linux"
+# (https://support.mozilla.org/kb/install-firefox-linux), with a pin that
+# makes its packages win over Debian's.
+mozilla_source=/etc/apt/sources.list.d/mozilla.sources
+add_mozilla()
+{
+    add_repo Mozilla https://packages.mozilla.org/apt/repo-signing-key.gpg \
+        35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 \
+        /etc/apt/keyrings/packages.mozilla.org.asc "$mozilla_source" \
+        'Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: mozilla
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc' \
+        /etc/apt/preferences.d/mozilla \
+        'Package: *
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000'
+}
+
+# Dropbox's APT repository, set up exactly as the dropbox package's own
+# install script does, so that script finds it in place and leaves it
+# alone. Its key is the one served at
+# https://linux.dropbox.com/fedora/rpm-public-key.asc.
+dropbox_source=/etc/apt/sources.list.d/dropbox.list
+add_dropbox()
+{
+    add_repo Dropbox https://linux.dropbox.com/fedora/rpm-public-key.asc \
+        1C61A2656FB57B7E4DE0F4C1FC918B335044912E \
+        /etc/apt/keyrings/dropbox.asc "$dropbox_source" \
+        "deb [arch=i386,amd64 signed-by=/etc/apt/keyrings/dropbox.asc] http://linux.dropbox.com/debian $(. /etc/os-release && echo "$VERSION_CODENAME") main"
+}
+
+# mozilla_firefox: true if the installed firefox package is Mozilla's
+mozilla_firefox()
+{
+    [ "$(dpkg-query -W -f '${Maintainer}' firefox 2>/dev/null)" = "Mozilla <release@mozilla.com>" ]
+}
+
+# Repositories to add, and Debian's Firefox packages to remove:
+# firefox-esr, and a firefox that is not Mozilla's
+repos=()
+[ -f "$mozilla_source" ] || repos+=(mozilla)
+[ -f "$dropbox_source" ] || repos+=(dropbox)
+old_firefox=()
+installed firefox-esr && old_firefox+=(firefox-esr)
+if installed firefox && ! mozilla_firefox; then
+    old_firefox+=(firefox)
+fi
+steps=()
+for repo in "${repos[@]}"; do
+    steps+=("add the $repo APT repository")
+done
+[ ${#old_firefox[@]} -eq 0 ] || steps+=("remove ${old_firefox[*]}")
+if [ ${#steps[@]} -eq 0 ]; then
+    echo "The Mozilla and Dropbox repositories are set up."
+else
+    printf '  %s\n' "${steps[@]}"
+    if [ -n "$dry_run" ]; then
+        echo "Would make the changes above."
+    else
+        read -r -p "Make the changes above with sudo? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            for repo in "${repos[@]}"; do
+                "add_$repo"
+            done
+            [ ${#repos[@]} -eq 0 ] || sudo apt-get update
+            [ ${#old_firefox[@]} -eq 0 ] || sudo apt-get remove "${old_firefox[@]}"
+        fi
+    fi
+fi
+
+missing=()
+while read -r pkg why; do
+    [ -n "$pkg" ] || continue
+    if [ "$pkg" = firefox ]; then
+        mozilla_firefox && continue
+    else
+        installed "$pkg" && continue
+    fi
+    missing+=("$pkg")
+    printf '  %-20s %s\n' "$pkg" "$why"
+done <<<"$packages"
+
+if [ ${#missing[@]} -eq 0 ]; then
+    echo "All Debian packages are installed."
+elif [ -n "$dry_run" ]; then
+    echo "Would install the ${#missing[@]} packages above."
+else
+    read -r -p "Install the ${#missing[@]} packages above with sudo apt-get? [y/N] " answer
+    if [[ $answer == [Yy]* ]]; then
+        sudo apt-get install "${missing[@]}"
+    fi
+fi
+
+# Ghostty: Debian 13 has no package. Ghostty's install page
+# (https://ghostty.org/docs/install/binary) points to the community .deb
+# from https://github.com/mkasberg/ghostty-ubuntu, which its install.sh
+# picks for this Debian release and installs with dpkg.
+ghostty_installer=https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh
+if command -v ghostty >/dev/null; then
+    echo "Ghostty is installed."
+elif [ -n "$dry_run" ]; then
+    echo "Would install Ghostty with $ghostty_installer"
+else
+    read -r -p "Install Ghostty with $ghostty_installer? [y/N] " answer
+    if [[ $answer == [Yy]* ]]; then
+        bash -c "$(curl -fsSL "$ghostty_installer")"
+    fi
+fi

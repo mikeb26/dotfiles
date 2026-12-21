@@ -1,0 +1,32 @@
+# ~/.bashrc: executed by bash(1) for non-login shells, and from
+# ~/.bash_profile for login shells.
+#
+# This file only loads the numbered files in bashrc.d/, in name order:
+#
+#   00-19  every bash, including `ssh host command` and scripts run with
+#          bash -i. Environment only; they must print nothing.
+#   20-99  interactive shells only.
+#
+# bashrc.d/ is found beside this file's real path (when ~/.bashrc is a
+# symlink into the repository), or else at ~/.bashrc.d (when copied).
+# Files named NN-local*.bash are per-machine and not checked in. Secrets
+# go in ~/.bash_creds (see 15-creds.bash).
+
+__bashrc_file=$(readlink -f "${BASH_SOURCE[0]}")
+BASHRC_D=${__bashrc_file%/*}/bashrc.d
+[ -d "$BASHRC_D" ] || BASHRC_D=$HOME/.bashrc.d
+unset __bashrc_file
+
+for __bashrc_part in "$BASHRC_D"/[01][0-9]-*.bash; do
+    [ -r "$__bashrc_part" ] && . "$__bashrc_part"
+done
+
+case $- in
+    *i*) ;;
+    *) unset __bashrc_part; return ;;
+esac
+
+for __bashrc_part in "$BASHRC_D"/[2-9][0-9]-*.bash; do
+    [ -r "$__bashrc_part" ] && . "$__bashrc_part"
+done
+unset __bashrc_part

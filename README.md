@@ -1,0 +1,95 @@
+# dotfiles
+
+Mike's configuration, one directory per program:
+
+```
+fonts/   JetBrowns Mono, the default font everywhere
+bash/    ~/.bashrc and friends, split into bashrc.d/
+emacs/   ~/.emacs.d: early-init.el, init.el, init.d/
+git/     git config, tkdiff and its histogram diff
+gdb/     gdb: saved history, pretty structs, debug symbols, Go helpers
+ghostty/ Ghostty terminal: font, colors, tabs
+htop/    htop: thread rows hidden, more meters, a Tree tab
+btop/    btop, the graphing monitor: Ghostty's colors, 1 s refresh
+gtk/     GTK look and settings that differ from the defaults
+firefox/ user.js: fonts and dark style for web pages
+kde/     kdeglobals: the same look for KDE programs
+lxqt/    LXQt settings that differ from Debian's defaults
+xfwm4/   xfwm4 window manager settings that differ from the defaults
+x11/     ~/.xsessionrc and ~/.Xresources: mouse, keyboard, one clipboard,
+         desktop scale
+```
+
+## Look and feel
+
+Ghostty sets the look, and everything else follows it: JetBrowns Mono
+12, Ayu dark with a darker background (#07080a), light text (#bfbdb6),
+IR Black's greens, yellows and blues, and an ice-blue selection with
+black text. Focus follows the mouse, a click raises, and the selection
+and the clipboard are one.
+
+```
+Ghostty         ghostty/config.ghostty
+Emacs           emacs/early-init.el (font), emacs/init.d/30-appearance.el
+tkdiff          git/tkdiffrc
+htop, btop      the terminal's colors, so Ghostty's
+Qt and LXQt     lxqt/lxqt.conf (palette, font, icons), lxqt/session.conf (pointer)
+GTK 2, 3 and 4  gtk/ (Firefox, LibreOffice, GNOME programs, Ghostty's tabs)
+KDE             kde/kdeglobals
+Window borders  xfwm4/theme (colors), xfwm4/settings (title font, focus)
+Web pages       firefox/user.js
+X programs      x11/Xresources; fonts/fontconfig.conf for any other program
+Clipboard       x11/xsessionrc (autocutsel); Ghostty and Emacs on their own
+```
+
+Sizes are for a 1x screen, and `install.sh` asks for this machine's
+scale: 1, or 2 for a 4K-class screen, where 12-point text is drawn the
+size of 24. The answer is in `~/.config/desktop-scale`. `~/.xsessionrc`
+reads it at login and has GTK and Qt programs double everything: text,
+icons, panel and scrollbars. Programs that can't scale (Emacs's text,
+tkdiff, xterm, GTK 2) get 24-point fonts instead. To change it, run
+`./install.sh 1x lxqt xfwm4 x11` (or `2x`) and log out and back in.
+
+## Packages
+
+```bash
+./packages.sh
+```
+
+It lists the Debian 13 packages these configs rely on that are missing,
+and asks before installing them with sudo. Firefox and Dropbox come
+from Mozilla's and Dropbox's own APT repositories, which it adds after
+checking their signing keys; Mozilla's Firefox replaces Debian's
+firefox-esr. Ghostty is not in Debian 13; it offers
+the community package that Ghostty's install page points to.
+`./packages.sh -n` only lists.
+
+## Install
+
+```bash
+./install.sh
+```
+
+It asks whether to copy the files or symlink them to this repository,
+then which directories to install. Run `./install.sh -n` first to see
+what it would do; `./install.sh link bash git` skips the questions.
+
+The `sysctl` part is the only one that needs sudo, and asks first: it
+saves the kernel settings in `bash/bashrc.d/75-sysctl.bash` to
+`/etc/sysctl.d/local.conf` and applies them.
+
+Whatever it replaces moves to `~/.dotfiles-backup/<time>/`; running it
+again changes nothing that is already installed the same way.
+Per-machine files stay put: bash `NN-local*.bash`, emacs
+`90-local-*.el`, and `~/.gitconfig`, which keeps this machine's signing
+key and safe directories. Secrets go in `~/.bash_creds` and
+`~/.aws/credentials`, never in this repository.
+
+With links, edits in your home directory are edits to this repository,
+ready for `git diff`. With copies, the repository is not needed after
+installing.
+
+## License
+
+MIT; see `LICENSE`. The JetBrowns Mono fonts are under the SIL Open
+Font License; see `fonts/JetBrownsMono/OFL.txt`.

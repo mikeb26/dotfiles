@@ -1,0 +1,25 @@
+/* Ghostty's colors on top of Adwaita-dark: Ayu backgrounds, light text,
+   and ice-blue selections with black text. */
+
+window.background, dialog.background, popover > contents, menu, .menu,
+headerbar, .titlebar, toolbar, statusbar, notebook > header,
+notebook > stack, .sidebar, placessidebar list {
+  background-color: #0f131a;
+  color: #bfbdb6;
+}
+
+.view, textview text, iconview, treeview.view, list, entry, spinbutton,
+text, .content-view {
+  background-color: #07080a;
+  color: #bfbdb6;
+}
+
+selection, *:selected, .view:selected, treeview.view:selected,
+row:selected, entry selection, textview text selection,
+menuitem:hover, .menuitem:hover {
+  background-color: #b5d5ff;
+  color: #000000;
+}
+
+link, *:link { color: #96cafe; }
+link:visited, *:visited { color: #d2a6ff; }

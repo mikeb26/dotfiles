@@ -1,0 +1,77 @@
+# dotemacs
+
+Mike's Emacs 30 configuration.
+
+## Layout
+
+```
+early-init.el      frame font, size and bars, set before the first frame is drawn
+init.el            package setup, then loads init.d/*.el in name order
+init.d/
+  10-general.el    behavior, clipboard, save-place, history
+  20-editing.el    tabs, text mode, commit messages, C-w
+  30-appearance.el theme, Ghostty colors, ligatures, mode line
+  40-frames.el     two-frame startup, frame cap, emacsclient server
+  50-keys.el       F-keys, scroll wheel
+  60-go.el         go-mode, eglot, gopls
+  61-cc.el         C, C++, C#, C skeletons
+  62-infra.el      YAML/CloudFormation, Terraform, Dockerfiles
+  70-ai.el         gptel: ChatGPT and Claude (keys in ~/.authinfo.gpg)
+  90-local-*.el    per-machine settings, not checked in
+emacs.bash         `emacs` shell function that reuses the running Emacs,
+                   and an $EDITOR that waits
+```
+
+Each init.d file loads on its own, so an error in one shows up in
+`*Warnings*` and the rest still load. Add a file by giving it a number
+for where it should load; no change to init.el is needed.
+
+## Install
+
+`./install.sh` at the top of the repository does this, by copying or
+linking, and backs up what it replaces. By hand:
+
+Nothing here depends on where the repository lives. Either copy the
+files into `~/.emacs.d`:
+
+```bash
+cp -a emacs/. ~/.emacs.d/
+```
+
+or link `init.el` and `early-init.el` from `~/.emacs.d` to this
+directory (init.el finds `init.d/` beside its real file). Emacs reads
+`~/.emacs` in preference to `~/.emacs.d/init.el`, so move any `~/.emacs`
+out of the way first.
+
+Then:
+
+1. Add the `emacs` shell function to `~/.bashrc`, so running
+   `emacs FILE` from a terminal reuses the running Emacs. Point it at
+   wherever `emacs.bash` ended up, for example:
+
+   ```bash
+   . ~/.emacs.d/emacs.bash
+   ```
+
+   Run as a program, `emacs.bash` is also an `$EDITOR` for git and
+   friends: it opens the file in the running Emacs and waits until you
+   finish with `C-x #`, or runs `emacs -nw` in the terminal when there
+   is no running Emacs or no display. The bash config in this
+   repository sets both up.
+
+2. Install gopls with your newest Go toolchain, and again after each Go
+   upgrade:
+
+   ```bash
+   go install golang.org/x/tools/gopls@latest
+   ```
+
+On first start Emacs installs its packages (doom-themes, ligature, go-mode,
+yaml-mode, terraform-mode, dockerfile-mode, gptel) from the package archives.
+
+For gptel, put API keys in `~/.authinfo.gpg`, never in this repository:
+
+```
+machine api.openai.com login apikey password sk-...
+machine api.anthropic.com login apikey password sk-ant-...
+```
