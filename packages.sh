@@ -148,11 +148,26 @@ mozilla_firefox()
     [ "$(dpkg-query -W -f '${Maintainer}' firefox 2>/dev/null)" = "Mozilla <release@mozilla.com>" ]
 }
 
+# has_source HOST: true if an APT source already names HOST, in any file.
+# A repository set up by hand, or from an older version of its vendor's
+# instructions, may use another file and key; adding a second entry
+# with a different Signed-By would make APT refuse to read its sources.
+has_source()
+{
+    local files=()
+    [ -f /etc/apt/sources.list ] && files+=(/etc/apt/sources.list)
+    shopt -s nullglob
+    files+=(/etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources)
+    shopt -u nullglob
+    [ ${#files[@]} -gt 0 ] &&
+        grep -qsE "^[^#]*://$1(/|[[:space:]]|\$)" "${files[@]}"
+}
+
 # Repositories to add, and Debian's Firefox packages to remove:
 # firefox-esr, and a firefox that is not Mozilla's
 repos=()
-[ -f "$mozilla_source" ] || repos+=(mozilla)
-[ -f "$dropbox_source" ] || repos+=(dropbox)
+[ -f "$mozilla_source" ] || has_source packages.mozilla.org || repos+=(mozilla)
+[ -f "$dropbox_source" ] || has_source linux.dropbox.com || repos+=(dropbox)
 old_firefox=()
 installed firefox-esr && old_firefox+=(firefox-esr)
 if installed firefox && ! mozilla_firefox; then
