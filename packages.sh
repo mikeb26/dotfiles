@@ -1,7 +1,7 @@
 #!/bin/bash
 # packages.sh: install the Debian 13 packages the configs in this
-# repository rely on, plus Ghostty and Claude Code, which Debian 13 does
-# not package.
+# repository rely on, plus Ghostty, Claude Code, Codex CLI and ChatGPT
+# Desktop, which Debian 13 does not package.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 #
@@ -9,8 +9,9 @@
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
-# packages, and installing Ghostty. It also asks before installing Claude
-# Code, which goes in your home directory. -n only shows what it would do.
+# packages, and installing Ghostty and ChatGPT Desktop. It also asks before
+# installing Claude Code and Codex CLI in your home directory.
+# -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
 # firefox-esr loses no bookmarks; run ./install.sh firefox after the
@@ -31,8 +32,9 @@ bash-completion     bash: completion
 bc                  bash: sysinfo banner arithmetic
 sysstat             bash: sysinfo banner CPU use (mpstat)
 lm-sensors          bash: sysinfo banner CPU temperature
-curl                bash: sysinfo banner weather and public IP; installs Claude Code
+curl                bash: sysinfo weather and public IP; program installers
 jq                  claude: preferences in ~/.claude.json
+python3-tomlkit     codex, chatgpt: preferences in ~/.codex/config.toml
 tmux                bash: tmux, screen and byobu
 awscli              bash: AWS helpers
 freerdp3-x11        bash: rd
@@ -248,5 +250,44 @@ else
     read -r -p "Install Claude Code with $claude_installer? [y/N] " answer
     if [[ $answer == [Yy]* ]]; then
         curl -fsSL "$claude_installer" | bash
+    fi
+fi
+
+# Codex CLI: https://learn.chatgpt.com/docs/config-file/environment-variables
+# Give the installer the PATH that 10-env.bash sets once the directory
+# exists, so it won't append a second PATH setting to ~/.bashrc.
+codex_installer=https://chatgpt.com/codex/install.sh
+codex_bin=${CODEX_INSTALL_DIR:-$HOME/.local/bin}
+if command -v codex >/dev/null || [ -x "$codex_bin/codex" ]; then
+    echo "Codex CLI is installed."
+elif [ -n "$dry_run" ]; then
+    echo "Would install Codex CLI with $codex_installer"
+else
+    read -r -p "Install Codex CLI with $codex_installer? [y/N] " answer
+    if [[ $answer == [Yy]* ]]; then
+        curl -fsSL "$codex_installer" | PATH="$PATH:$codex_bin" CODEX_NON_INTERACTIVE=1 sh
+    fi
+fi
+
+# ChatGPT Desktop: the .deb adds OpenAI's signed APT repository for updates.
+# https://learn.chatgpt.com/docs/linux/linux-app
+arch=$(dpkg --print-architecture)
+chatgpt_deb=https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${arch}.deb
+if installed chatgpt; then
+    echo "ChatGPT Desktop is installed."
+elif [[ $arch != amd64 && $arch != arm64 ]]; then
+    echo "Skipped ChatGPT Desktop: no .deb for $arch."
+elif [ -n "$dry_run" ]; then
+    echo "Would install ChatGPT Desktop with sudo apt-get from $chatgpt_deb"
+else
+    read -r -p "Install ChatGPT Desktop and its update repository with sudo apt-get from $chatgpt_deb? [y/N] " answer
+    if [[ $answer == [Yy]* ]]; then
+        (
+            deb=$(mktemp --suffix=.deb)
+            trap 'rm -f "$deb"' EXIT
+            curl -fsSL "$chatgpt_deb" -o "$deb"
+            chmod 644 "$deb"    # readable by APT's _apt user
+            sudo apt-get install "$deb"
+        )
     fi
 fi

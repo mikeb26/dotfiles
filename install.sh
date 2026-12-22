@@ -2,7 +2,7 @@
 # install.sh: install the configs in this repository into your home
 # directory, replacing what is there.
 #
-#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
+#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
 #
 # It asks whether to copy the files or symlink them to this repository,
 # this machine's desktop scale (2x for a 4K-class screen), and which
@@ -33,13 +33,13 @@ mode=
 scale=
 scale_file=$config_home/desktop-scale
 parts=()
-all_parts=(fonts bash claude sysctl emacs git gdb ghostty htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
+all_parts=(fonts bash claude codex chatgpt sysctl emacs git gdb ghostty htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
 backed_up=0
 placed=0
 
 usage()
 {
-    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
+    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
     exit 2
 }
 
@@ -181,6 +181,12 @@ install_fonts()
 install_bash()
 {
     echo "bash:"
+    local key
+    for key in OPENAI_API_KEY CODEX_API_KEY; do
+        if grep -qsE "^[[:space:]]*(export[[:space:]]+)?$key=" ~/.bashrc; then
+            say "note: the old ~/.bashrc sets $key. If needed, set it in ~/.bash_creds (chmod 600)."
+        fi
+    done
     place bash/bashrc ~/.bashrc
     place bash/bash_profile ~/.bash_profile
     place bash/bash_logout ~/.bash_logout
@@ -265,6 +271,53 @@ install_claude()
     tmp=$(mktemp "$dest.XXXXXX")    # readable only by you
     jq --slurpfile want "$want" '. + $want[0]' "$dest" >"$tmp"
     mv "$tmp" "$dest"
+}
+
+# Codex CLI and ChatGPT Desktop write to the same file. Merge just the
+# selected settings, once, so the backup always holds the original file.
+install_codex()
+{
+    local dir=${CODEX_HOME:-$HOME/.codex} dest rel tmp
+    local files=()
+    run mkdir -p -m 700 "$dir"
+    if [[ " ${parts[*]} " == *" codex "* ]]; then
+        echo "codex:"
+        place codex/AGENTS.md "$dir/AGENTS.md"
+        place codex/themes/ghostty-ayu.tmTheme "$dir/themes/ghostty-ayu.tmTheme"
+        files+=("$repo/codex/config.toml")
+    fi
+    if [[ " ${parts[*]} " == *" chatgpt "* ]]; then
+        echo "chatgpt:"
+        files+=("$repo/chatgpt/config.toml")
+    fi
+
+    dest=$dir/config.toml
+    if [ -n "$dry_run" ]; then
+        tmp=$(mktemp)
+    else
+        tmp=$(mktemp "$dest.XXXXXX")
+    fi
+    if ! /usr/bin/python3 "$repo/codex/merge.py" "$dest" "${files[@]}" >"$tmp"; then
+        say "skipped $dest"
+    elif [ -L "$dest" ] || ! cmp -s "$tmp" "$dest"; then
+        if [ -e "$dest" ] || [ -L "$dest" ]; then
+            # As for ~/.claude.json, keep the old file in place until
+            # its replacement is ready. Never write through a symlink.
+            rel=${dest#"$HOME"/}
+            say "back up $dest"
+            run mkdir -p -m 700 "$backup/$(dirname "$rel")"
+            run cp -pP "$dest" "$backup/$rel"
+            backed_up=1
+        fi
+        say "merge ${files[*]#"$repo"/} into $dest"
+        run mv "$tmp" "$dest"
+    fi
+    rm -f "$tmp"
+}
+
+install_chatgpt()
+{
+    [[ " ${parts[*]} " == *" codex "* ]] || install_codex
 }
 
 # install_sysctl: save the kernel settings bash/bashrc.d/75-sysctl.bash
@@ -783,7 +836,7 @@ while [ $# -gt 0 ]; do
         -n) dry_run=1 ;;
         copy|link) mode=$1 ;;
         1x|2x) scale=${1%x} ;;
-        fonts|bash|claude|sysctl|emacs|git|gdb|ghostty|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
+        fonts|bash|claude|codex|chatgpt|sysctl|emacs|git|gdb|ghostty|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
         *) usage ;;
     esac
     shift

@@ -73,6 +73,15 @@ alias sl='ls'
 # programming
 alias godoc='go doc'
 
+# Open the command center with bare codex. Pass prompts and commands through.
+if type -P codex >/dev/null; then
+    codex()
+    {
+        [ "$#" -eq 0 ] && set -- agents
+        command codex "$@"
+    }
+fi
+
 # apps
 # pdf FILE...: open in the desktop's PDF viewer. Set the viewer once with
 # xdg-mime (Okular on Qt desktops like LXQt):

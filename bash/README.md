@@ -14,10 +14,10 @@ bashrc.d/
   15-creds.bash    loads ~/.bash_creds                (every shell)
   20-sysinfo.bash  host summary, started in the background
   21-shell.bash    history, shell options, limits
-  22-completion.bash  bash-completion, git prompt, aws
+  22-completion.bash  bash-completion, git prompt, aws, codex
   25-aws-accounts.bash  names for AWS accounts, not checked in
   30-prompt.bash   [host aws:account]:dir (git)$ prompt
-  40-aliases.bash  general aliases, colored man pages
+  40-aliases.bash  general aliases, colored man pages, codex command center
   45-emacs.bash    loads emacs.bash from the Emacs config, vi/vim
   50-functions.bash  rand, loop, tfind
   55-x11.bash      td, xmouse (re-runs ~/.xsessionrc)
@@ -68,6 +68,10 @@ The `emacs` shell function comes from the Emacs config: 45-emacs.bash
 loads `~/.emacs.d/emacs.bash`, or else `../emacs/emacs.bash` beside this
 directory in the repository.
 
+In interactive shells, `codex` opens the command center (`codex agents`).
+If you supply arguments, `codex` passes them through unchanged. The
+first Tab loads `codex completion bash`.
+
 ## Private files
 
 `25-aws-accounts.bash` and `65-bopmatic.bash` are in `.gitignore`, so a
@@ -96,6 +100,10 @@ export LICHESS_TOKEN=...
 
 Make it private with `chmod 600 ~/.bash_creds`; 80-checks.bash warns
 if it isn't.
+
+If your old `~/.bashrc` exports `OPENAI_API_KEY` or `CODEX_API_KEY`, move
+the export to `~/.bash_creds` before installing. The installer warns
+about these assignments and leaves the values out of the repository.
 
 AWS keys go in `~/.aws/credentials` instead, where the AWS CLI, the
 SDKs and spotsh find them without any environment variables.

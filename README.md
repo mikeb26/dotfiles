@@ -6,6 +6,8 @@ Mike's configuration, one directory per program:
 fonts/   JetBrowns Mono, the default font everywhere
 bash/    ~/.bashrc and friends, split into bashrc.d/
 claude/  Claude Code: settings, and opening in the agents view
+codex/   Codex CLI settings and personal Git instructions
+chatgpt/ ChatGPT Desktop settings
 emacs/   ~/.emacs.d: early-init.el, init.el, init.d/
 git/     git config, tkdiff and its histogram diff
 gdb/     gdb: saved history, pretty structs, debug symbols, Go helpers
@@ -32,6 +34,8 @@ and the clipboard are one.
 
 ```
 Ghostty         ghostty/config.ghostty
+Codex CLI       codex/themes/ghostty-ayu.tmTheme (code blocks and diffs)
+ChatGPT Desktop chatgpt/config.toml (Ayu dark, Ghostty's colors and font)
 Emacs           emacs/early-init.el (font), emacs/init.d/30-appearance.el
 tkdiff          git/tkdiffrc
 htop, btop      the terminal's colors, so Ghostty's
@@ -64,7 +68,9 @@ from Mozilla's and Dropbox's own APT repositories, which it adds after
 checking their signing keys; Mozilla's Firefox replaces Debian's
 firefox-esr. Ghostty is not in Debian 13; it offers
 the community package that Ghostty's install page points to. Claude Code
-comes from Anthropic's own installer, into `~/.local/bin` without sudo.
+and Codex CLI use their own installers, both into `~/.local/bin` without
+sudo. ChatGPT Desktop comes from OpenAI's Debian package, which adds its
+APT repository for updates.
 `./packages.sh -n` only lists.
 
 ## Install
@@ -91,6 +97,11 @@ key and safe directories. Secrets go in `~/.bash_creds` and
 With links, edits in your home directory are edits to this repository,
 ready for `git diff`. With copies, the repository is not needed after
 installing.
+
+`./install.sh link bash codex chatgpt` sets up the Codex command center
+in Bash, links `~/.codex/AGENTS.md`, and merges both programs' preferences
+into `~/.codex/config.toml`. That file stays local in both modes. See
+[codex](codex/) and [chatgpt](chatgpt/) for what each part sets.
 
 ## License
 

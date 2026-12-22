@@ -1,0 +1,39 @@
+[desktop]
+conversationDetailMode = "STEPS_PROSE"
+ambient-suggestions-enabled = true
+keepRemoteControlAwakeWhilePluggedIn = true
+default-workspace-full-view = true
+defaultTerminalLocation = "bottom"
+preventSleepWhileRunning = true
+autoArchiveAfterDays = 14
+composerEnterBehavior = "cmdAlways"
+followUpQueueMode = "steer"
+notifications-turn-mode = "off"
+notifications-permissions-enabled = false
+notifications-questions-enabled = false
+notifications-dot-enabled = false
+external-agent-import-sync-enabled = true
+
+# Ghostty's Ayu colors and JetBrowns Mono at 12 points (16 pixels).
+appearanceTheme = "dark"
+appearanceDarkCodeThemeId = "ayu"
+sansFontSize = 16
+codeFontSize = 16
+
+[desktop.appearanceDarkChromeTheme]
+accent = "#96cafe"
+accentSource = "custom"
+contrast = 60
+ink = "#bfbdb6"
+opaqueWindows = true
+surface = "#07080a"
+
+[desktop.appearanceDarkChromeTheme.fonts]
+ui = "JetBrowns Mono"
+content = "JetBrowns Mono"
+code = "JetBrowns Mono"
+
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded = "#a8ff60"
+diffRemoved = "#f07178"
+skill = "#ffffb6"

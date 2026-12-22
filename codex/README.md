@@ -1,0 +1,47 @@
+# codex
+
+```
+AGENTS.md                   how to split and describe Git commits
+config.toml                 settings to merge into ~/.codex/config.toml
+themes/ghostty-ayu.tmTheme  syntax colors for code blocks and diffs
+```
+
+## Install
+
+`./packages.sh` at the top of the repository offers to install Codex CLI
+with [OpenAI's installer](https://learn.chatgpt.com/docs/config-file/environment-variables#installer-variables).
+It goes in `~/.local/bin`, which Bash adds to PATH on the next start.
+
+Quit Codex and ChatGPT Desktop before installing settings, since both
+write to the same file. Run `./install.sh link bash codex chatgpt` or
+use `copy` in place of `link`. Omit `chatgpt` to leave the desktop
+preferences alone. If set, `CODEX_HOME` takes the place of `~/.codex`.
+
+In a new Bash shell, `codex` opens the [command center](https://learn.chatgpt.com/docs/cli/reference#codex-agents).
+Prompts, options and subcommands work as usual. Tab completes Codex
+commands and options.
+
+## Settings
+
+The terminal supplies the font, background and selection colors.
+`ghostty-ayu` uses the [Ghostty](../ghostty/) palette for code blocks
+and diffs. Strings are green, keywords blue and types yellow, as in
+Emacs. Preview the theme with `/theme`.
+
+The default model is GPT-6.3 Astra with max effort, including in plan
+mode. The transcript is full-screen and desktop notifications are off.
+Resuming a chat returns to its directory. The status line shows the
+model and effort, directory, chat name, branch changes, context left,
+and token counts.
+
+`install.sh` copies or links `AGENTS.md` and the theme under `~/.codex/`.
+It merges only the selected keys into `config.toml`, including
+[ChatGPT Desktop's](../chatgpt/) if requested.
+It backs up the original once. If the file is a symlink, the installer
+backs up the link and writes a local file, leaving the target alone.
+Merging changes into an existing file uses Debian's `python3-tomlkit`
+to keep comments and other settings.
+
+Keep permissions, trusted projects, plugins and MCP servers on each
+machine. To save a new preference, copy just that key here. The full
+file may contain secrets. Sign in locally with `codex login`.
