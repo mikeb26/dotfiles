@@ -113,6 +113,11 @@ It asks before installing or updating each project in `~/bin` and checks
 each download against GitHub's SHA-256. Run `bashgpt config` once to set
 the API key and install the completion script that Bash loads.
 
+On amd64 and arm64, it offers to install or update the latest
+[Pulumi](https://www.pulumi.com/docs/install/) CLI in `~/.pulumi/bin`,
+which Bash adds to `PATH`. It checks the archive against GitHub's SHA-256
+before replacing an existing installation.
+
 `./packages.sh -n` only lists.
 
 ## Install

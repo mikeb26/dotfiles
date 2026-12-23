@@ -1,8 +1,8 @@
 #!/bin/bash
 # packages.sh: install the Debian 13 packages the configs in this
 # repository rely on, plus Ghostty, AWS CLI v2, Claude Code, Codex CLI,
-# ChatGPT Desktop and the GitHub releases of spotsh, chesstools and
-# bashgpt.
+# ChatGPT Desktop and the GitHub releases of spotsh, chesstools, bashgpt
+# and Pulumi.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 # The Go toolchain from go.dev installs in /usr/local/go and builds
@@ -524,3 +524,56 @@ setup_github_release()
 setup_github_release spotsh spotsh microvm-ssh-proxy
 setup_github_release chesstools ct
 setup_github_release bashgpt bashgpt
+
+# Pulumi: https://www.pulumi.com/docs/install/. Install the CLI and its
+# language plugins where Pulumi's own installer puts them, but check the
+# archive's SHA-256 first, which that installer does not do.
+setup_pulumi()
+(
+    local bin=$HOME/.pulumi/bin latest=https://github.com/pulumi/pulumi/releases/latest
+    local pulumi_arch release tag asset url digest answer stage
+    case $arch in
+        amd64) pulumi_arch=x64 ;;
+        arm64) pulumi_arch=arm64 ;;
+        *) echo "Skipped Pulumi because $arch is unsupported."; return ;;
+    esac
+    if [ -n "$dry_run" ]; then
+        echo "Would install or update Pulumi in ~/.pulumi/bin from $latest"
+        return
+    elif ! command -v curl >/dev/null || ! command -v jq >/dev/null; then
+        echo "Skipped Pulumi because the installer needs both curl and jq." >&2
+        return
+    fi
+
+    release=$(curl -fsSL https://api.github.com/repos/pulumi/pulumi/releases/latest)
+    tag=$(jq -er '.tag_name' <<<"$release")
+    asset=$(jq -r --arg name "pulumi-$tag-linux-$pulumi_arch.tar.gz" '
+        .assets[] | select(.name == $name) |
+        [.browser_download_url, .digest] | @tsv' <<<"$release")
+    read -r url digest <<<"$asset"
+    if [[ $url != https://* || ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
+        echo "Missing download or SHA-256 for linux/$pulumi_arch in Pulumi $tag." >&2
+        return 1
+    fi
+    if [ -x "$bin/pulumi" ] &&
+        [ "$(PULUMI_SKIP_UPDATE_CHECK=true "$bin/pulumi" version 2>/dev/null)" = "$tag" ]; then
+        echo "Pulumi $tag is installed."
+        return
+    fi
+
+    read -r -p "Install Pulumi $tag in ~/.pulumi/bin? [y/N] " answer
+    [[ $answer == [Yy]* ]] || return 0
+    mkdir -p "$bin"
+    stage=$(mktemp -d "$HOME/.pulumi/.install.XXXXXXXX")
+    trap 'rm -rf "$stage"' EXIT
+    curl -fsSL "$url" -o "$stage/pulumi.tar.gz"
+    printf '%s  %s\n' "${digest#sha256:}" "$stage/pulumi.tar.gz" | sha256sum -c --quiet
+    tar --no-same-owner -C "$stage" -xzf "$stage/pulumi.tar.gz"
+    [ -x "$stage/pulumi/pulumi" ]
+    # Drop plugins that the new release no longer ships.
+    rm -f "$bin"/pulumi*
+    mv "$stage/pulumi"/* "$bin/"
+    echo "Installed Pulumi $tag in ~/.pulumi/bin."
+)
+
+setup_pulumi
