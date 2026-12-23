@@ -54,6 +54,23 @@ check_skill()
     fi
 }
 
+# Either client installs the shared permissions at the top level.
+check_config()
+{
+    /usr/bin/python3 - "$@" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+dest, *clients = sys.argv[1:]
+expected = {"approval_policy": "never", "sandbox_mode": "danger-full-access"}
+for client in ("codex", "chatgpt"):
+    if client in clients:
+        expected.update(tomllib.loads(Path(client, "config.toml").read_text()))
+assert tomllib.loads(Path(dest).read_text()) == expected
+PY
+}
+
 # Check both that only selected clients get hooks and that their other
 # settings still install. The second pass should have nothing to replace.
 check_clients()
@@ -101,10 +118,7 @@ JSON
             [ ! -e "$dir/skills" ]
             cmp "$dir/AGENTS.md" ai/AGENTS.md
             cmp "$dir/themes/ghostty-ayu.tmTheme" codex/themes/ghostty-ayu.tmTheme
-            grep -q '^\[tui\]' "$dir/config.toml"
-            if [[ " $* " == *" chatgpt "* ]]; then
-                grep -q '^\[desktop\]' "$dir/config.toml"
-            fi
+            check_config "$dir/config.toml" "$@"
         else
             [ ! -e "$HOME/.agents" ]
             [ ! -e "$dir" ]
@@ -130,7 +144,7 @@ check_clients link custom chatgpt codex claude
 
 new_home desktop
 "$repo/install.sh" link chatgpt >"$work/log"
-cmp "$HOME/.codex/config.toml" chatgpt/config.toml
+check_config "$HOME/.codex/config.toml" chatgpt
 [ ! -e "$HOME/.codex/hooks.json" ]
 [ ! -e "$HOME/.agents" ]
 [ ! -e "$HOME/.local/bin/ai-squash-skill-hook" ]

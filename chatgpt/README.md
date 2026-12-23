@@ -8,9 +8,11 @@ repository for updates. Start it from the applications menu or run
 `chatgpt` and sign in.
 
 Quit ChatGPT and Codex before running `./install.sh chatgpt`. It merges
-the `[desktop]` settings in `config.toml` into `~/.codex/config.toml`
-in both copy and link mode. Include [codex](../codex/) for the model,
-effort, terminal settings and Git instructions.
+the `[desktop]` settings in `config.toml` and the [shared permissions](../codex/permissions.toml)
+into `~/.codex/config.toml` in both copy and link mode. Non-root hosts
+are sandboxes, so both clients get full filesystem and network access and
+can run commands without approval prompts. Include [codex](../codex/)
+for the model, effort, terminal settings and Git instructions.
 
 The app uses Ayu dark for code, with the background, text and sky blue
 accent from [Ghostty](../ghostty/). The interface, chats and code use

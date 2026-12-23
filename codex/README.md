@@ -2,6 +2,7 @@
 
 ```
 config.toml                 settings to merge into ~/.codex/config.toml
+permissions.toml            permissions shared with ChatGPT Desktop
 themes/ghostty-ayu.tmTheme  syntax colors for code blocks and diffs
 ```
 
@@ -28,6 +29,11 @@ commands and options.
 
 ## Settings
 
+On non-root hosts, installing either client applies
+[permissions.toml](permissions.toml). The whole machine is a sandbox,
+so both clients get full filesystem and network access and can run
+commands without approval prompts.
+
 The terminal supplies the font, background and selection colors.
 `ghostty-ayu` uses the [Ghostty](../ghostty/) palette for code blocks
 and diffs. Strings are green, keywords blue and types yellow, as in
@@ -48,6 +54,6 @@ backs up the link and writes a local file, leaving the target alone.
 Merging changes into an existing file uses Debian's `python3-tomlkit`
 to keep comments and other settings.
 
-Keep permissions, trusted projects, plugins and MCP servers on each
-machine. To save a new preference, copy just that key here. The full
-file may contain secrets. Sign in locally with `codex login`.
+Keep trusted projects, plugins and MCP servers on each machine.
+To save a new preference, copy just that key here. The full file may
+contain secrets. Sign in locally with `codex login`.

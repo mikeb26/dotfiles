@@ -289,7 +289,8 @@ install_claude()
 install_codex()
 {
     local dir=${CODEX_HOME:-$HOME/.codex} dest rel tmp
-    local files=()
+    # Both clients use the same top-level permissions, before any TOML tables.
+    local files=("$repo/codex/permissions.toml")
     if [ "$dir" -ef "$repo/codex" ] || [ "$dir" -ef "$repo/chatgpt" ]; then
         say "cannot install into $dir because it points to a repository settings directory" >&2
         return 1

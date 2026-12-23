@@ -1,0 +1,4 @@
+# We install these settings only on non-root hosts, where the whole
+# machine is a full sandbox and commands can run without approval.
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
