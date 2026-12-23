@@ -59,11 +59,12 @@ Then:
    is no running Emacs or no display. The bash config in this
    repository sets both up.
 
-2. Install gopls with your newest Go toolchain, and again after each Go
-   upgrade:
+2. Run `./packages.sh` from the repository root to install gopls and
+   rebuild it after each Go upgrade. To do that by hand with your newest
+   Go toolchain, override the Bash config's vendor mode for this command.
 
    ```bash
-   go install golang.org/x/tools/gopls@latest
+   go install -mod=mod golang.org/x/tools/gopls@latest
    ```
 
 On first start Emacs installs its packages (doom-themes, ligature, go-mode,

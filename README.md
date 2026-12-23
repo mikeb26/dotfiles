@@ -76,8 +76,9 @@ APT repository for updates.
 The script offers to install the latest stable [Go toolchain](https://go.dev/dl/)
 in `/usr/local/go` and checks the download's SHA-256 before installing.
 It keeps an existing installation there. Once `go version` succeeds, it
-asks separately before removing Debian's Go toolchain packages so
-`/usr/bin/go` won't take precedence in Bash.
+offers to install the latest `gopls` in `~/go/bin` with that toolchain,
+including after a Go upgrade. It asks separately before removing Debian's
+Go toolchain packages so `/usr/bin/go` won't take precedence in Bash.
 
 `./packages.sh -n` only lists.
 

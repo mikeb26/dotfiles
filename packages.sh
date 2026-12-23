@@ -4,15 +4,16 @@
 # Desktop, which Debian 13 does not package.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
-# The Go toolchain from go.dev installs in /usr/local/go.
+# The Go toolchain from go.dev installs in /usr/local/go and builds
+# gopls for Emacs in ~/go/bin.
 #
 #   ./packages.sh [-n]
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
 # packages, installing Ghostty, ChatGPT Desktop and Go, and removing
-# Debian's Go toolchain. It also asks before installing Claude Code and
-# Codex CLI in your home directory.
+# Debian's Go toolchain. It also asks before installing Claude Code,
+# Codex CLI and gopls in your home directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -22,8 +23,7 @@
 # The dropbox package is only a launcher: run `dropbox start -i` once to
 # download Dropbox itself into ~/.dropbox-dist, and sign in.
 #
-# Not here: gopls (go install golang.org/x/tools/gopls@latest) and
-# per-machine tools such as zfsutils-linux and mdadm.
+# Not here: per-machine tools such as zfsutils-linux and mdadm.
 
 set -euo pipefail
 
@@ -321,6 +321,30 @@ install_go()
     sudo mv -T "$stage/go" /usr/local/go
 )
 
+# Emacs looks in ~/go/bin. Rebuild gopls after a Go upgrade so it
+# understands the new language features (see emacs/README.md).
+setup_gopls()
+{
+    local go=/usr/local/go/bin/go bin=$HOME/go/bin version answer
+    if [ -x "$go" ] && [ -x "$bin/gopls" ]; then
+        version=$(GOTOOLCHAIN=local "$go" env GOVERSION)
+        if [ "$(GOTOOLCHAIN=local "$go" version "$bin/gopls" 2>/dev/null)" = "$bin/gopls: $version" ]; then
+            echo "gopls is installed for $version."
+            return
+        fi
+    fi
+
+    if [ -n "$dry_run" ]; then
+        echo "Would install the latest gopls in ~/go/bin with $go."
+    else
+        read -r -p "Install the latest gopls in ~/go/bin with $go? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            # Override GOFLAGS=-mod=vendor from bash/bashrc.d/12-dev.bash.
+            GOBIN="$bin" "$go" install -mod=mod golang.org/x/tools/gopls@latest
+        fi
+    fi
+}
+
 setup_go()
 {
     local go_arch answer old_go
@@ -350,6 +374,7 @@ setup_go()
     fi
 
     [ -n "$dry_run" ] || GOTOOLCHAIN=local /usr/local/go/bin/go version
+    setup_gopls
 
     # Debian's /usr/bin/go comes first in PATH. Match the toolchain's
     # source packages so we leave Go libraries and other tools alone.

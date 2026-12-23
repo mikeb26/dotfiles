@@ -4,7 +4,7 @@
 ;; Go team documents at https://go.dev/gopls/editor/emacs. Install
 ;; gopls with your newest toolchain so it understands the latest
 ;; language features:
-;;   go install golang.org/x/tools/gopls@latest
+;;   go install -mod=mod golang.org/x/tools/gopls@latest
 ;; M-. jumps to a definition, M-? finds all references, M-, goes back.
 
 ;; Find go and gopls even when Emacs is started from the desktop.
