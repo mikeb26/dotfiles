@@ -1,12 +1,13 @@
 #!/bin/bash
 # packages.sh: install the Debian 13 packages the configs in this
-# repository rely on, plus Ghostty, Claude Code, Codex CLI and ChatGPT
-# Desktop, which Debian 13 does not package.
+# repository rely on, plus Ghostty, Claude Code, Codex CLI, ChatGPT
+# Desktop and the GitHub releases of spotsh, chesstools and bashgpt.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 # The Go toolchain from go.dev installs in /usr/local/go and builds
 # gopls for Emacs in ~/go/bin.
-# Root hosts skip the AI clients and their dedicated dependencies.
+# Root hosts skip Claude Code, Codex CLI, ChatGPT Desktop and their
+# dedicated dependencies.
 #
 #   ./packages.sh [-n]
 #
@@ -14,7 +15,7 @@
 # Dropbox repositories and removing Debian's Firefox, installing the missing
 # packages, installing Ghostty, ChatGPT Desktop and Go, and removing
 # Debian's Go toolchain. It also asks before installing Claude Code,
-# Codex CLI and gopls in your home directory.
+# Codex CLI, gopls and the GitHub releases in your home directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -39,9 +40,10 @@ bc                  bash: sysinfo banner arithmetic
 sysstat             bash: sysinfo banner CPU use (mpstat)
 lm-sensors          bash: sysinfo banner CPU temperature
 curl                bash: sysinfo weather and public IP; program installers
-jq                  Go downloads
+jq                  Go and GitHub release downloads
 tmux                bash: tmux, screen and byobu
 awscli              bash: AWS helpers
+openssh-client      spotsh: ssh and scp
 freerdp3-x11        bash: rd
 mpv                 bash: rip
 xdg-utils           bash: pdf, lockscr; LXQt
@@ -405,3 +407,67 @@ setup_go()
 }
 
 setup_go
+
+# setup_github_release PROJECT BINARY...: use one release for all of a
+# project's binaries. The published Linux executables are for amd64.
+setup_github_release()
+(
+    local project=$1 bin=$HOME/bin release tag name asset url digest answer stage
+    local -A urls=() sums=()
+    local updates=()
+    shift
+    if [ "$arch" != amd64 ]; then
+        echo "Skipped $project because its Linux binaries require amd64 (this host is $arch)."
+        return
+    elif [ -n "$dry_run" ]; then
+        echo "Would install or update $* in ~/bin from https://github.com/mikeb26/$project/releases/latest"
+        return
+    elif ! command -v curl >/dev/null || ! command -v jq >/dev/null; then
+        echo "Skipped $project because the installer needs both curl and jq." >&2
+        return
+    fi
+
+    release=$(curl -fsSL "https://api.github.com/repos/mikeb26/$project/releases/latest")
+    tag=$(jq -er '.tag_name' <<<"$release")
+    for name; do
+        asset=$(jq -r --arg name "$name" '
+            .assets[] | select(.name == $name) |
+            [.browser_download_url, .digest] | @tsv' <<<"$release")
+        read -r url digest <<<"$asset"
+        if [[ $url != https://* || ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Missing download or SHA-256 for $name in $project $tag." >&2
+            return 1
+        fi
+        urls[$name]=$url
+        sums[$name]=${digest#sha256:}
+        if [ -f "$bin/$name" ] && [ -x "$bin/$name" ] &&
+            printf '%s  %s\n' "${sums[$name]}" "$bin/$name" | sha256sum -c --status; then
+            continue
+        fi
+        updates+=("$name")
+    done
+    if [ ${#updates[@]} -eq 0 ]; then
+        echo "$project $tag is installed."
+        return
+    fi
+
+    read -r -p "Install ${updates[*]} in ~/bin from mikeb26/$project $tag? [y/N] " answer
+    [[ $answer == [Yy]* ]] || return 0
+    mkdir -p "$bin"
+    stage=$(mktemp -d "$bin/.$project.XXXXXXXX")
+    trap 'rm -rf "$stage"' EXIT
+    # Verify the whole set before replacing either spotsh or its helper.
+    for name in "${updates[@]}"; do
+        curl -fsSL "${urls[$name]}" -o "$stage/$name"
+        printf '%s  %s\n' "${sums[$name]}" "$stage/$name" | sha256sum -c --quiet
+        chmod 755 "$stage/$name"
+    done
+    for name in "${updates[@]}"; do
+        mv -T "$stage/$name" "$bin/$name"
+    done
+    echo "Installed $project $tag in ~/bin."
+)
+
+setup_github_release spotsh spotsh microvm-ssh-proxy
+setup_github_release chesstools ct
+setup_github_release bashgpt bashgpt

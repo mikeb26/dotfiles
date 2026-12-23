@@ -98,6 +98,14 @@ offers to install the latest `gopls` in `~/go/bin` with that toolchain,
 including after a Go upgrade. It asks separately before removing Debian's
 Go toolchain packages so `/usr/bin/go` won't take precedence in Bash.
 
+On amd64, the script also checks the latest GitHub releases of
+[spotsh](https://github.com/mikeb26/spotsh/releases/latest) (including
+`microvm-ssh-proxy`), [chesstools](https://github.com/mikeb26/chesstools/releases/latest)
+(`ct`) and [bashgpt](https://github.com/mikeb26/bashgpt/releases/latest).
+It asks before installing or updating each project in `~/bin` and checks
+each download against GitHub's SHA-256. Run `bashgpt config` once to set
+the API key and install the completion script that Bash loads.
+
 `./packages.sh -n` only lists.
 
 ## Install
