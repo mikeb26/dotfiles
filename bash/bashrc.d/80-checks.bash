@@ -1,6 +1,6 @@
 # Warn about system settings that need fixing.
 
-# warn if dropbox isn't started, except on these hosts (hostname -s)
+# warn if dropbox isn't started, except on these hosts (short names)
 dropboxSkipHosts=()
 if [[ " ${dropboxSkipHosts[*]} " != *" $HOST "* ]]
 then

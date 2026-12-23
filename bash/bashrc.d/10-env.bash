@@ -8,7 +8,6 @@ export LESS="-R -X -F"
 # like [a-z] bytewise.
 export LANG=C.UTF-8
 export LC_COLLATE=C
-export HOST=`hostname -s`
 export MYOS="`uname -s`"
 export TERMINAL=ghostty # default terminal for launchers
 export GDBHISTFILE=~/.gdb_history

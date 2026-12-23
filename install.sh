@@ -19,12 +19,11 @@
 
 set -euo pipefail
 
-# Hosts whose screen saver is galaxy instead of a blank screen (short
-# names, lower case), and the command they run.
-galaxy_hosts=(hammer mouse sati vishnu)
-galaxy_command='galaxy --root --delay 21311 --count -3 --cycles 318 --no-spin --fps'
-
 repo=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+# shellcheck source=bash/bashrc.d/00-hosts.bash
+. "$repo/bash/bashrc.d/00-hosts.bash"
+
+galaxy_command='galaxy --root --delay 21311 --count -3 --cycles 318 --no-spin --fps'
 backup=$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 data_home=${XDG_DATA_HOME:-$HOME/.local/share}
@@ -810,10 +809,8 @@ xscreensaver_galaxy()
 install_xscreensaver()
 {
     echo "xscreensaver:"
-    local mode=copy host dest=~/.xscreensaver tmp
-    host=$(uname -n)
-    host=${host%%.*}
-    if [[ " ${galaxy_hosts[*]} " != *" ${host,,} "* ]]; then
+    local mode=copy dest=~/.xscreensaver tmp
+    if ! is_root_host; then
         place xscreensaver/xscreensaver "$dest"
         return
     fi
@@ -828,7 +825,7 @@ install_xscreensaver()
         if [ -e "$dest" ] || [ -L "$dest" ]; then
             backup "$dest"
         fi
-        say "write $dest: xscreensaver/xscreensaver with galaxy, for $host"
+        say "write $dest: xscreensaver/xscreensaver with galaxy, for $HOST"
         run install -m 0644 "$tmp" "$dest"
     fi
     rm -f "$tmp"

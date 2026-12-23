@@ -57,6 +57,14 @@ icons, panel and scrollbars. Programs that can't scale (Emacs's text,
 tkdiff, xterm, GTK 2) get 24-point fonts instead. To change it, run
 `./install.sh 1x lxqt xfwm4 x11` (or `2x`) and log out and back in.
 
+## Root hosts
+
+Both installers and Bash use the `root_hosts` list in
+[`00-hosts.bash`](bash/bashrc.d/00-hosts.bash). They match the short
+hostname exactly, ignoring case and the domain. For example,
+`Hammer.example.org` matches `hammer`, while `hammer-deb13-vm` is a
+separate host.
+
 ## Packages
 
 ```bash

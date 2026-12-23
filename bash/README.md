@@ -9,6 +9,7 @@ bashrc             ~/.bashrc: loads bashrc.d/*.bash in name order
 bash_profile       ~/.bash_profile: login shells just load ~/.bashrc
 bash_logout        ~/.bash_logout: clear the console on logout
 bashrc.d/
+  00-hosts.bash    short hostname and root hosts      (every shell)
   10-env.bash      editor, pager, locale, PATH       (every shell)
   12-dev.bash      Go, Java, .NET, Pulumi             (every shell)
   15-creds.bash    loads ~/.bash_creds                (every shell)

@@ -27,6 +27,10 @@
 
 set -euo pipefail
 
+repo_dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+# shellcheck source=bash/bashrc.d/00-hosts.bash
+. "$repo_dir/bash/bashrc.d/00-hosts.bash"
+
 # Each line: a package, then what needs it.
 packages='
 bash-completion     bash: completion

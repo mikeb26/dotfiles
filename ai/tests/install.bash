@@ -7,8 +7,9 @@ trap 'echo "installer test failed at line $LINENO" >&2' ERR
 # A previous link-mode install can point settings.json into the repo.
 # Use a copy of the sources so a regression cannot damage the checkout.
 repo="$work/repo with spaces"
-mkdir -p "$repo" "$work/bin"
+mkdir -p "$repo/bash/bashrc.d" "$work/bin"
 cp -a install.sh ai claude codex chatgpt "$repo/"
+cp bash/bashrc.d/00-hosts.bash "$repo/bash/bashrc.d/"
 GOCACHE=$(go env GOCACHE)
 real_go=$(command -v go)
 export real_go GOCACHE GOPROXY=off GOTOOLCHAIN=local

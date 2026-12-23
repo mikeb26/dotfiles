@@ -1,0 +1,47 @@
+#!/bin/bash
+# Run from the repository root. Only packages.sh's dry run is used.
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+trap 'echo "host test failed at line $LINENO" >&2' ERR
+export HOME="$work/home" PATH="$work/bin:/usr/bin:/bin"
+export XDG_CONFIG_HOME=$HOME/.config CODEX_HOME=$HOME/.codex
+unset CODEX_INSTALL_DIR
+mkdir -p "$HOME" "$work/bin"
+
+cat >"$work/bin/uname" <<'EOF'
+#!/bin/bash
+if [ "$1" = -n ]; then echo "$test_host"; else exec /usr/bin/uname "$@"; fi
+EOF
+# Show all missing dependencies regardless of the machine running the test.
+printf '%s\n' '#!/bin/bash' 'exit 1' >"$work/bin/dpkg-query"
+printf '%s\n' '#!/bin/bash' 'echo amd64' >"$work/bin/dpkg"
+chmod +x "$work/bin/"*
+
+# A missing hostname must not enable the AI installers.
+export test_host=
+if ./install.sh copy codex >"$work/log" 2>&1; then exit 1; fi
+grep -q 'Cannot determine' "$work/log"
+if ./packages.sh -n >"$work/log" 2>&1; then exit 1; fi
+grep -q 'Cannot determine' "$work/log"
+
+for test_host in hAmMeR.example.test mouse sati VISHNU; do
+    ./install.sh link xscreensaver >"$work/log"
+    [ ! -L "$HOME/.xscreensaver" ]
+    grep -Eq '^mode:[[:space:]]+one$' "$HOME/.xscreensaver"
+    awk '
+        /^selected:/ { selected = $2 }
+        /^programs:/ { programs = 1 }
+        programs && $1 == "galaxy" && $2 == "--root" { found = (n == selected) }
+        programs && /\\n\\$/ { n++ }
+        END { exit !found }
+    ' "$HOME/.xscreensaver"
+done
+[ ! -e "$HOME/.dotfiles-backup" ]
+
+# A VM whose name starts with a root hostname is a separate host.
+test_host=hammer-deb13-vm.example.test
+./install.sh copy xscreensaver >"$work/log"
+cmp xscreensaver/xscreensaver "$HOME/.xscreensaver"
+grep -Eq '^mode:[[:space:]]+blank$' "$HOME/.xscreensaver"
+grep -Eq '^lock:[[:space:]]+False$' "$HOME/.xscreensaver"
