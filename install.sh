@@ -61,7 +61,9 @@ backup()
     local path=$1 rel=${1#"$HOME"/}
     say "back up $path"
     run mkdir -p "$backup/$(dirname "$rel")"
-    run mv "$path" "$backup/$rel"
+    # Another install in the same second may have backed up a directory
+    # symlink here. Preserve it and never move a file through it.
+    run mv -T --backup=numbered -- "$path" "$backup/$rel"
     backed_up=1
 }
 
