@@ -28,7 +28,7 @@ fi
 export LESS_TERMCAP_mb=$'\e[1;31m'     # Blinking -> Ayu bold coral-red
 export LESS_TERMCAP_md=$'\e[1;34m'     # Bold (headings/flags) -> IR Black sky blue (#96cafe)
 export LESS_TERMCAP_me=$'\e[0m'        # End mode
-export LESS_TERMCAP_so=$'\e[01;44;37m' # Standout/search highlight -> Blue bg, bright text
+export LESS_TERMCAP_so=$'\e[0;30;43m'  # Standout/search highlight -> Black on pastel yellow (#ffffb6)
 export LESS_TERMCAP_se=$'\e[0m'        # End standout
 export LESS_TERMCAP_us=$'\e[1;32m'     # Underline (arguments/vars) -> IR Black soft green (#a8ff60)
 export LESS_TERMCAP_ue=$'\e[0m'        # End underline
