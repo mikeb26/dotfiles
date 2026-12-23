@@ -282,7 +282,7 @@ install_codex()
     run mkdir -p -m 700 "$dir"
     if [[ " ${parts[*]} " == *" codex "* ]]; then
         echo "codex:"
-        place codex/AGENTS.md "$dir/AGENTS.md"
+        place ai/AGENTS.md "$dir/AGENTS.md"
         place codex/themes/ghostty-ayu.tmTheme "$dir/themes/ghostty-ayu.tmTheme"
         files+=("$repo/codex/config.toml")
     fi

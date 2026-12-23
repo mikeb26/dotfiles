@@ -1,7 +1,6 @@
 # codex
 
 ```
-AGENTS.md                   how to split and describe Git commits
 config.toml                 settings to merge into ~/.codex/config.toml
 themes/ghostty-ayu.tmTheme  syntax colors for code blocks and diffs
 ```
@@ -34,7 +33,8 @@ Resuming a chat returns to its directory. The status line shows the
 model and effort, directory, chat name, branch changes, context left,
 and token counts.
 
-`install.sh` copies or links `AGENTS.md` and the theme under `~/.codex/`.
+`install.sh` copies or links the theme and [`ai/AGENTS.md`](../ai/AGENTS.md),
+which says how to split and describe Git commits, under `~/.codex/`.
 It merges only the selected keys into `config.toml`, including
 [ChatGPT Desktop's](../chatgpt/) if requested.
 It backs up the original once. If the file is a symlink, the installer
