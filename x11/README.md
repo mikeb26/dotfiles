@@ -8,6 +8,12 @@ On the Kensington Orbit with Scroll Ring (`047d:2048`) and Orbit Optical
 trackballs can be plugged in at once. After plugging one in, run
 `xmouse` (or `xi`) in Bash to reapply the settings to all pointers.
 
+The Orbit Optical uses a custom libinput curve when available. It
+approximates adaptive speed 1 for small movements and adds up to 25%
+more travel on fast rolls. To tune just the fast rolls, change
+`boost=0.25` in `xsession_orbit_optical`. Older drivers keep the usual
+speed setting.
+
 Middle-click pastes the current selection (`PRIMARY`) in applications
 that support it. At login, `~/.xsessionrc` starts `autocutsel` (from
 `packages.sh`) to keep that text in sync with the clipboard (`CLIPBOARD`).
