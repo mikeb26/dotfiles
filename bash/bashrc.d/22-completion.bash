@@ -16,19 +16,6 @@ for __aws_completer in "$(command -v aws_completer)" /usr/libexec/aws_completer;
 done
 unset __aws_completer
 
-# Load the large completion script only on the first Tab. Returning 124
-# tells bash to retry with the completion that Codex just installed.
-if type -P codex >/dev/null; then
-    __load_codex_completion()
-    {
-        complete -r codex
-        # shellcheck source=/dev/null
-        . <(command codex completion bash)
-        return 124
-    }
-    complete -F __load_codex_completion codex
-fi
-
 if [ -f ~/.config/bashgpt/bashgpt_autocomplete.sh ]; then
     . ~/.config/bashgpt/bashgpt_autocomplete.sh
 fi
