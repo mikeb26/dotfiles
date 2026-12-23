@@ -211,15 +211,16 @@ install_bash()
     fi
 }
 
-# Only settings.json: the rest of ~/.claude is Claude Code's own state.
-# So is most of ~/.claude.json, which Claude Code rewrites as it runs, so
-# only the keys in claude/claude.json are set there, the same for
-# copy and link. If the file isn't there yet, Claude Code is run once
-# first, to create it.
+# Only settings.json and CLAUDE.md: the rest of ~/.claude is Claude
+# Code's own state. So is most of ~/.claude.json, which Claude Code
+# rewrites as it runs, so only the keys in claude/claude.json are set
+# there, the same for copy and link. If the file isn't there yet, Claude
+# Code is run once first, to create it.
 install_claude()
 {
     echo "claude:"
     place claude/settings.json ~/.claude/settings.json
+    place ai/AGENTS.md ~/.claude/CLAUDE.md
 
     local want=$repo/claude/claude.json dest=~/.claude.json
     local cur='{}' changes line tmp claude

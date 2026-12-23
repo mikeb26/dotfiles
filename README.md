@@ -5,7 +5,7 @@ Mike's configuration, one directory per program:
 ```
 fonts/   JetBrowns Mono, the default font everywhere
 bash/    ~/.bashrc and friends, split into bashrc.d/
-ai/      AGENTS.md: personal Git instructions for Codex
+ai/      AGENTS.md: personal Git instructions for Claude Code and Codex
 claude/  Claude Code: settings, and opening in the agents view
 codex/   Codex CLI settings
 chatgpt/ ChatGPT Desktop settings

@@ -20,8 +20,13 @@ replaces. Quit Claude Code first, since a running one may write
 `settings.json` holds the settings for every project: no attribution
 lines or session links in commits and pull requests, the theme, the
 effort level for each model, and no notifications. It is copied or
-linked to `~/.claude/settings.json`; the rest of `~/.claude` is left
-alone. Keep tokens out of it.
+linked to `~/.claude/settings.json`. Keep tokens out of it.
+
+[`ai/AGENTS.md`](../ai/AGENTS.md) says how to split and describe Git
+commits. It is copied or linked to `~/.claude/CLAUDE.md`, which Claude
+Code reads in every project. [Codex](../codex/) uses the same file.
+
+The rest of `~/.claude` is left alone.
 
 `claude.json` holds preferences Claude Code keeps in `~/.claude.json`:
 open in the agents view, grouped by project directory. That file also

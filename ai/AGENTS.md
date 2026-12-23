@@ -1,4 +1,4 @@
-# Personal Codex preferences
+# Personal coding agent preferences
 
 ## Git commits
 
