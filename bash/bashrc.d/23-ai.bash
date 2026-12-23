@@ -1,15 +1,13 @@
-# Open the command center with bare codex. Pass prompts and commands through.
 if type -P codex >/dev/null; then
+    # Open the command center with bare codex. Pass prompts and commands through.
     codex()
     {
         [ "$#" -eq 0 ] && set -- agents
         command codex "$@"
     }
-fi
 
-# Load the large completion script only on the first Tab. Returning 124
-# tells bash to retry with the completion that Codex just installed.
-if type -P codex >/dev/null; then
+    # Load the large completion script only on the first Tab. Returning 124
+    # tells bash to retry with the completion that Codex just installed.
     __load_codex_completion()
     {
         complete -r codex
