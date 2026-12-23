@@ -36,20 +36,37 @@ xsession_input()
     # Mouse acceleration 5/4, threshold 4 pixels
     xset mouse 5 4
 
-    # Trackballs: Kensington Orbit Fusion gets a gentler speed; other
-    # Logitech/Kensington trackballs (except the USB Orbit) get middle-button
-    # emulation, by pressing both buttons, and full speed.
-    xmouse_devid=$(xinput list | grep -E 'Logitech|Kensington' | head -1 | cut -f2 -d= | sed 's/\t/ /g' | cut -f1 -d' ')
-    xmouse_model=$(xinput list | grep -E Kensington | head -1 | sed 's/.*Kensington //' | sed 's/id.*//' | sed 's/[ \t]*$//')
-    if [ -n "$xmouse_devid" ]; then
-        if [ "$xmouse_model" = "Orbit Fusion Wireless Trackball" ]; then
-            xinput set-prop "$xmouse_devid" 'libinput Accel Speed' 0.5
-        elif [ "$xmouse_model" != "USB Orbit" ]; then
-            xinput set-prop "$xmouse_devid" 'libinput Middle Emulation Enabled' 1
-            xinput set-prop "$xmouse_devid" 'libinput Accel Speed' 1
+    # Configure each pointer separately, even with both trackballs plugged in.
+    xinput list --short | awk -F'id=' '/\[slave +pointer/ { print $2 + 0, $1 }' |
+    while read -r id name; do
+        props=$(xinput list-props "$id") || continue
+        speed=
+        middle=no
+        case "$name" in
+            *"Kensington Orbit Fusion Wireless Trackball") speed=0.5 ;;
+            *"Kensington USB Orbit") ;; # Keep the default speed.
+            *Logitech*|*Kensington*) speed=1; middle=yes ;;
+        esac
+
+        # Left + right is middle on both two-button Orbits (Scroll Ring
+        # and Optical). Match USB IDs even if X just calls one "USB Orbit".
+        usb_id=$(printf '%s\n' "$props" | awk '/Device Product ID/ {
+            printf "%04x:%04x", $(NF-1), $NF
+        }')
+        case "$usb_id" in
+            047d:2048|047d:1022) middle=yes ;;
+        esac
+
+        # Some devices have no switch for emulation or acceleration.
+        if [ "$middle" = yes ] &&
+           printf '%s\n' "$props" | grep -Fq 'libinput Middle Emulation Enabled ('; then
+            xinput set-prop "$id" 'libinput Middle Emulation Enabled' 1
         fi
-    fi
-    unset xmouse_devid xmouse_model
+        if [ -n "$speed" ] &&
+           printf '%s\n' "$props" | grep -Fq 'libinput Accel Speed ('; then
+            xinput set-prop "$id" 'libinput Accel Speed' "$speed"
+        fi
+    done
 
     # Caps Lock is another Ctrl
     setxkbmap -layout us -option ctrl:nocaps
