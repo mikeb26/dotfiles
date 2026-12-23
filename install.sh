@@ -213,16 +213,19 @@ install_bash()
     fi
 }
 
-# Only settings.json and CLAUDE.md: the rest of ~/.claude is Claude
-# Code's own state. So is most of ~/.claude.json, which Claude Code
-# rewrites as it runs, so only the keys in claude/claude.json are set
-# there, the same for copy and link. If the file isn't there yet, Claude
-# Code is run once first, to create it.
+# Keep settings.json local in both modes. Claude Code also rewrites
+# ~/.claude.json as it runs, so set only the keys in claude/claude.json
+# there. Run Claude Code once to create that file if it's missing.
 install_claude()
 {
     echo "claude:"
-    place claude/settings.json ~/.claude/settings.json
+    if [ ~/.claude -ef "$repo/claude" ]; then
+        say "cannot install into ~/.claude because it points to the repository's claude directory" >&2
+        return 1
+    fi
+    merge_ai_hook "$squash_hook" ~/.claude/settings.json "$repo/claude/settings.json"
     place ai/AGENTS.md ~/.claude/CLAUDE.md
+    install_ai_skills ~/.claude/skills
 
     local want=$repo/claude/claude.json dest=~/.claude.json
     local cur='{}' changes line tmp claude
@@ -282,9 +285,15 @@ install_codex()
 {
     local dir=${CODEX_HOME:-$HOME/.codex} dest rel tmp
     local files=()
+    if [ "$dir" -ef "$repo/codex" ] || [ "$dir" -ef "$repo/chatgpt" ]; then
+        say "cannot install into $dir because it points to a repository settings directory" >&2
+        return 1
+    fi
     run mkdir -p -m 700 "$dir"
     if [[ " ${parts[*]} " == *" codex "* ]]; then
         echo "codex:"
+        merge_ai_hook "$squash_hook" "$dir/hooks.json"
+        install_ai_skills ~/.agents/skills
         place ai/AGENTS.md "$dir/AGENTS.md"
         place codex/themes/ghostty-ayu.tmTheme "$dir/themes/ghostty-ayu.tmTheme"
         files+=("$repo/codex/config.toml")
@@ -866,6 +875,15 @@ fi
 choose_scale
 
 [ -n "$dry_run" ] && echo "Dry run: nothing will change."
+if [[ " ${parts[*]} " =~ \ (claude|codex)\  ]]; then
+    # Both clients share the squash hook, even in link mode.
+    # shellcheck source=ai/install-hooks.bash
+    . "$repo/ai/install-hooks.bash"
+    # shellcheck source=ai/install-skills.bash
+    . "$repo/ai/install-skills.bash"
+    squash_hook=ai-squash-skill-hook
+    build_ai_hook "$squash_hook"
+fi
 save_scale
 for part in "${parts[@]}"; do
     "install_$part"
