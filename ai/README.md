@@ -38,7 +38,9 @@ If you previously installed `dotfiles-ai`, rerun the installer for each
 client you use. It updates the registration in place and leaves the old
 executable available for clients you haven't upgraded.
 
-In Codex, open `/hooks` to [review and trust the new hook](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
+In Codex, `/hooks` lists **Validate squash requests** under
+`UserPromptSubmit`. The installer applies the [saved approval](../codex/squash-hook.toml)
+for the standard hook. If you customize the hook, [review it in Codex](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
 Check that the command is `"$HOME/.local/bin/ai-squash-skill-hook" hook`.
 
 ## Use

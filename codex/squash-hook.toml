@@ -1,0 +1,4 @@
+# Codex CLI 0.180.0 saved this approval for "Validate squash requests".
+# merge.py adds the local hooks.state table header at install time.
+trusted_hash = "sha256:6e0a57db087aaad5f3f21f8bb0264ef93c39fed6d2e42579f52b85f3a3c0314f"
+enabled = true

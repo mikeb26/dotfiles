@@ -303,6 +303,12 @@ install_codex()
         place ai/AGENTS.md "$dir/AGENTS.md"
         place codex/themes/ghostty-ayu.tmTheme "$dir/themes/ghostty-ayu.tmTheme"
         files+=("$repo/codex/config.toml")
+        if [ -n "$dry_run" ]; then
+            # The hook's position is known only after merging hooks.json.
+            say "apply the saved approval for the standard squash hook in $dir/config.toml"
+        else
+            files+=("$repo/codex/squash-hook.toml")
+        fi
     fi
     if [[ " ${parts[*]} " == *" chatgpt "* ]]; then
         echo "chatgpt:"

@@ -1,5 +1,6 @@
 """Print config.toml with the selected Codex and ChatGPT preferences applied."""
 
+import json
 import sys
 import tomllib
 from pathlib import Path
@@ -8,6 +9,33 @@ try:
     import tomlkit
 except ImportError:
     tomlkit = None
+
+
+def settings_for(source, dest, current):
+    settings = source.read_bytes().decode()
+    if source.name != "squash-hook.toml":
+        return settings
+
+    # Codex keys approvals by absolute path and both zero-based indices.
+    # Only the standard handler matches the reviewed hash. Leave customized
+    # registrations and hooks disabled in /hooks under local control.
+    path = dest.with_name("hooks.json").resolve()
+    handler = {
+        "type": "command",
+        "command": '"$HOME/.local/bin/ai-squash-skill-hook" hook',
+        "statusMessage": "Validate squash requests",
+    }
+    groups = json.loads(path.read_bytes())["hooks"]["UserPromptSubmit"]
+    for i, group in enumerate(groups):
+        for j, hook in enumerate(group["hooks"]):
+            if hook != handler:
+                continue
+            key = f"{path}:user_prompt_submit:{i}:{j}"
+            state = current.get("hooks", {}).get("state", {}).get(key, {})
+            if state.get("enabled") is False:
+                return ""
+            return f"[hooks.state.{json.dumps(key, ensure_ascii=False)}]\n{settings}"
+    return ""
 
 
 def merge(config, settings):
@@ -37,8 +65,8 @@ def merge(config, settings):
 dest, *sources = map(Path, sys.argv[1:])
 try:
     original = dest.read_bytes().decode() if dest.exists() else ""
-    settings = "\n".join(source.read_bytes().decode() for source in sources)
     expected = tomllib.loads(original)
+    settings = "\n".join(settings_for(source, dest, expected) for source in sources)
     preferences = tomllib.loads(settings)
     changed = merge(expected, preferences)
 except ValueError:

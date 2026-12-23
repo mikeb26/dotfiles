@@ -3,6 +3,7 @@
 ```
 config.toml                 settings to merge into ~/.codex/config.toml
 permissions.toml            permissions shared with ChatGPT Desktop
+squash-hook.toml            approval for the standard squash hook
 themes/ghostty-ayu.tmTheme  syntax colors for code blocks and diffs
 ```
 
@@ -22,6 +23,13 @@ Selecting `codex` also installs the [shared squash skill and hook](../ai/).
 The installer merges the hook into the local `hooks.json` under
 `CODEX_HOME`. The skill stays in `~/.agents/skills/squash/` even with
 a custom Codex home.
+
+Codex saves hook approvals by file path and position. The installer
+finds **Validate squash requests** in the merged `hooks.json` and writes
+its [reviewed hash](squash-hook.toml) to `config.toml`. It only applies
+this approval to the standard hook. If you disabled it, it stays disabled.
+If you change the hook definition, use `/hooks` to
+[review it again](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
 
 In a new Bash shell, `codex` opens the [command center](https://learn.chatgpt.com/docs/cli/reference#codex-agents).
 Prompts, options and subcommands work as usual. Tab completes Codex
