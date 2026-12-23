@@ -94,16 +94,17 @@ place()
     fi
 }
 
-# place_dir SRCDIR DESTDIR LOCALGLOB: copy the files in SRCDIR into
+# place_dir SRCDIR DESTDIR LOCALGLOB [OMIT]: copy all but OMIT from SRCDIR into
 # DESTDIR, and back up files in DESTDIR that are no longer in SRCDIR,
 # except per-machine files matching LOCALGLOB and private files that git
 # ignores, which a clone doesn't have.
 place_dir()
 {
-    local srcdir=$1 destdir=$2 localglob=$3 f name
+    local srcdir=$1 destdir=$2 localglob=$3 omit=${4:-} f name
 
     for f in "$repo/$srcdir"/*; do
         name=${f##*/}
+        [ "$name" = "$omit" ] && continue
         # shellcheck disable=SC2053
         [[ $name == $localglob ]] && continue
         place "$srcdir/$name" "$destdir/$name"
@@ -182,17 +183,21 @@ install_fonts()
 install_bash()
 {
     echo "bash:"
-    local key
-    for key in OPENAI_API_KEY CODEX_API_KEY; do
-        if grep -qsE "^[[:space:]]*(export[[:space:]]+)?$key=" ~/.bashrc; then
-            say "note: the old ~/.bashrc sets $key. If needed, set it in ~/.bash_creds (chmod 600)."
-        fi
-    done
+    local key omit=
+    if is_root_host; then
+        omit=23-ai.bash
+    else
+        for key in OPENAI_API_KEY CODEX_API_KEY; do
+            if grep -qsE "^[[:space:]]*(export[[:space:]]+)?$key=" ~/.bashrc; then
+                say "note: the old ~/.bashrc sets $key. If needed, set it in ~/.bash_creds (chmod 600)."
+            fi
+        done
+    fi
     place bash/bashrc ~/.bashrc
     place bash/bash_profile ~/.bash_profile
     place bash/bash_logout ~/.bash_logout
     if [ "$mode" = copy ]; then
-        place_dir bash/bashrc.d ~/.bashrc.d '[0-9][0-9]-local*'
+        place_dir bash/bashrc.d ~/.bashrc.d '[0-9][0-9]-local*' "$omit"
     elif [ -d ~/.bashrc.d ]; then
         say "note: ~/.bashrc.d is not used when linked; per-machine files go in"
         say "      $repo/bash/bashrc.d/NN-local*.bash"

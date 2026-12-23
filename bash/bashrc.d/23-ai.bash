@@ -1,3 +1,8 @@
+# A linked ~/.bashrc reads this directory directly on every host.
+if [ -z "${HOST:-}" ] || is_root_host; then
+    return 0
+fi
+
 if type -P codex >/dev/null; then
     # Open the command center with bare codex. Pass prompts and commands through.
     codex()

@@ -44,9 +44,39 @@ done
 ./packages.sh -n >"$work/log"
 grep -q '^  xscreensaver-data ' "$work/log"
 
+./install.sh copy bash emacs >"$work/log"
+[ ! -e "$HOME/.bashrc.d/23-ai.bash" ]
+cmp emacs/init.d/70-ai.el "$HOME/.emacs.d/init.d/70-ai.el"
+
+# Check copied and linked settings with both tools already present.
+mkdir -p "$HOME/.config/bashgpt"
+echo 'bashgpt_loaded=yes' >"$HOME/.config/bashgpt/bashgpt_autocomplete.sh"
+ln -s /bin/true "$work/bin/codex"
+check_bash()
+(
+    local dir=$2
+    . "$dir/00-hosts.bash"
+    . "$dir/22-completion.bash"
+    if [ -f "$dir/23-ai.bash" ]; then
+        . "$dir/23-ai.bash"
+    fi
+    [ "${bashgpt_loaded:-}" = yes ]
+    if [ "$1" = root ]; then
+        if declare -F codex >/dev/null || complete -p codex 2>/dev/null; then exit 1; fi
+    else
+        declare -F codex >/dev/null
+        complete -p codex >/dev/null
+    fi
+)
+check_bash root "$HOME/.bashrc.d"
+check_bash root bash/bashrc.d
+
 # A VM whose name starts with a root hostname is a separate host.
 test_host=hammer-deb13-vm.example.test
-./install.sh copy xscreensaver >"$work/log"
+check_bash vm bash/bashrc.d
+./install.sh copy bash xscreensaver >"$work/log"
+cmp bash/bashrc.d/23-ai.bash "$HOME/.bashrc.d/23-ai.bash"
+check_bash vm "$HOME/.bashrc.d"
 cmp xscreensaver/xscreensaver "$HOME/.xscreensaver"
 grep -Eq '^mode:[[:space:]]+blank$' "$HOME/.xscreensaver"
 grep -Eq '^lock:[[:space:]]+False$' "$HOME/.xscreensaver"
