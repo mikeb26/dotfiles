@@ -4,13 +4,15 @@
 # Desktop, which Debian 13 does not package.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
+# The Go toolchain from go.dev installs in /usr/local/go.
 #
 #   ./packages.sh [-n]
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
-# packages, and installing Ghostty and ChatGPT Desktop. It also asks before
-# installing Claude Code and Codex CLI in your home directory.
+# packages, installing Ghostty, ChatGPT Desktop and Go, and removing
+# Debian's Go toolchain. It also asks before installing Claude Code and
+# Codex CLI in your home directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -20,9 +22,8 @@
 # The dropbox package is only a launcher: run `dropbox start -i` once to
 # download Dropbox itself into ~/.dropbox-dist, and sign in.
 #
-# Not here: Go (installed from go.dev into /usr/local/go) and gopls
-# (go install golang.org/x/tools/gopls@latest), and per-machine tools
-# such as zfsutils-linux and mdadm.
+# Not here: gopls (go install golang.org/x/tools/gopls@latest) and
+# per-machine tools such as zfsutils-linux and mdadm.
 
 set -euo pipefail
 
@@ -33,7 +34,7 @@ bc                  bash: sysinfo banner arithmetic
 sysstat             bash: sysinfo banner CPU use (mpstat)
 lm-sensors          bash: sysinfo banner CPU temperature
 curl                bash: sysinfo weather and public IP; program installers
-jq                  claude: preferences in ~/.claude.json
+jq                  claude: preferences in ~/.claude.json; Go downloads
 python3-tomlkit     codex, chatgpt: preferences in ~/.codex/config.toml
 tmux                bash: tmux, screen and byobu
 awscli              bash: AWS helpers
@@ -269,9 +270,10 @@ else
     fi
 fi
 
+arch=$(dpkg --print-architecture)
+
 # ChatGPT Desktop: the .deb adds OpenAI's signed APT repository for updates.
 # https://learn.chatgpt.com/docs/linux/linux-app
-arch=$(dpkg --print-architecture)
 chatgpt_deb=https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${arch}.deb
 if installed chatgpt; then
     echo "ChatGPT Desktop is installed."
@@ -291,3 +293,79 @@ else
         )
     fi
 fi
+
+# Go: https://go.dev/doc/install. Pick the latest stable release and
+# check the archive against the SHA-256 published with it.
+install_go()
+(
+    local release file sha256 archive stage
+    release=$(curl -fsSL 'https://go.dev/dl/?mode=json' |
+        jq -r --arg arch "$1" '
+            first(.[] | select(.stable)) | .files[] |
+            select(.os == "linux" and .arch == $arch and .kind == "archive") |
+            [.filename, .sha256] | @tsv')
+    if [ -z "$release" ]; then
+        echo "No stable Go archive for linux/$1 at https://go.dev/dl/." >&2
+        return 1
+    fi
+    read -r file sha256 <<<"$release"
+    archive=$(mktemp)
+    trap 'rm -f "$archive"' EXIT
+    curl -fsSL "https://go.dev/dl/$file" -o "$archive"
+    printf '%s  %s\n' "$sha256" "$archive" | sha256sum -c -
+
+    # Unpack a fresh tree. Never extract over an existing installation.
+    stage=$(sudo mktemp -d /usr/local/.go.XXXXXXXX)
+    trap 'rm -f "$archive"; sudo rm -rf "$stage"' EXIT
+    sudo tar --no-same-owner -C "$stage" -xzf "$archive"
+    sudo mv -T "$stage/go" /usr/local/go
+)
+
+setup_go()
+{
+    local go_arch answer old_go
+    if [ -x /usr/local/go/bin/go ]; then
+        echo "Go is installed in /usr/local/go."
+    elif [ -e /usr/local/go ] || [ -L /usr/local/go ]; then
+        echo "Skipped Go because /usr/local/go already exists without a usable bin/go." >&2
+        return
+    else
+        case $arch in
+            amd64|arm64|riscv64|s390x) go_arch=$arch ;;
+            i386) go_arch=386 ;;
+            armhf) go_arch=armv6l ;;
+            ppc64el) go_arch=ppc64le ;;
+            *) echo "Skipped Go because $arch is unsupported."; return ;;
+        esac
+        if [ -n "$dry_run" ]; then
+            echo "Would install the latest stable Go from https://go.dev/ in /usr/local/go."
+        elif ! command -v curl >/dev/null || ! command -v jq >/dev/null; then
+            echo "Skipped Go because the installer needs both curl and jq." >&2
+            return
+        else
+            read -r -p "Install the latest stable Go from https://go.dev/ in /usr/local/go with sudo? [y/N] " answer
+            [[ $answer == [Yy]* ]] || return 0
+            install_go "$go_arch"
+        fi
+    fi
+
+    [ -n "$dry_run" ] || GOTOOLCHAIN=local /usr/local/go/bin/go version
+
+    # Debian's /usr/bin/go comes first in PATH. Match the toolchain's
+    # source packages so we leave Go libraries and other tools alone.
+    mapfile -t old_go < <(
+        dpkg-query -W -f '${binary:Package} ${db:Status-Status} ${source:Package}\n' |
+            awk '$2 == "installed" && $3 ~ /^golang-(defaults|[0-9]+\.[0-9]+)$/ { print $1 }'
+    )
+    [ ${#old_go[@]} -gt 0 ] || return 0
+    if [ -n "$dry_run" ]; then
+        echo "Would remove Debian Go packages (${old_go[*]})."
+    else
+        read -r -p "Remove Debian Go packages with sudo apt-get (${old_go[*]})? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            sudo apt-get remove "${old_go[@]}"
+        fi
+    fi
+}
+
+setup_go

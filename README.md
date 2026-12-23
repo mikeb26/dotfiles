@@ -72,6 +72,13 @@ the community package that Ghostty's install page points to. Claude Code
 and Codex CLI use their own installers, both into `~/.local/bin` without
 sudo. ChatGPT Desktop comes from OpenAI's Debian package, which adds its
 APT repository for updates.
+
+The script offers to install the latest stable [Go toolchain](https://go.dev/dl/)
+in `/usr/local/go` and checks the download's SHA-256 before installing.
+It keeps an existing installation there. Once `go version` succeeds, it
+asks separately before removing Debian's Go toolchain packages so
+`/usr/bin/go` won't take precedence in Bash.
+
 `./packages.sh -n` only lists.
 
 ## Install
