@@ -15,6 +15,10 @@ Quit Codex and ChatGPT Desktop before installing settings, since both
 write to the same file. Run `./install.sh link bash codex chatgpt` or
 use `copy` in place of `link`. Omit `chatgpt` to leave the desktop
 preferences alone. If set, `CODEX_HOME` takes the place of `~/.codex`.
+Selecting `codex` also installs the [shared squash skill and hook](../ai/).
+The installer merges the hook into the local `hooks.json` under
+`CODEX_HOME`. The skill stays in `~/.agents/skills/squash/` even with
+a custom Codex home.
 
 In a new Bash shell, `codex` opens the [command center](https://learn.chatgpt.com/docs/cli/reference#codex-agents).
 Prompts, options and subcommands work as usual. Tab completes Codex

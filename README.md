@@ -5,7 +5,7 @@ Mike's configuration, one directory per program:
 ```
 fonts/   JetBrowns Mono, the default font everywhere
 bash/    ~/.bashrc and friends, split into bashrc.d/
-ai/      AGENTS.md: personal Git instructions for Claude Code and Codex
+ai/      Git commit instructions and the squash skill for Claude Code and Codex
 claude/  Claude Code: settings, and opening in the agents view
 codex/   Codex CLI settings
 chatgpt/ ChatGPT Desktop settings
@@ -90,7 +90,7 @@ Go toolchain packages so `/usr/bin/go` won't take precedence in Bash.
 
 It asks whether to copy the files or symlink them to this repository,
 then which directories to install. Run `./install.sh -n` first to see
-what it would do; `./install.sh link bash git` skips the questions.
+what it would do. `./install.sh link bash git` skips the questions.
 
 The `sysctl` part is the only one that needs sudo, and asks first: it
 saves the kernel settings in `bash/bashrc.d/75-sysctl.bash` to
@@ -103,14 +103,18 @@ Per-machine files stay put: bash `NN-local*.bash`, emacs
 key and safe directories. Secrets go in `~/.bash_creds` and
 `~/.aws/credentials`, never in this repository.
 
-With links, edits in your home directory are edits to this repository,
-ready for `git diff`. With copies, the repository is not needed after
-installing.
+Edits to symlinked files in your home directory show up in the
+repository's `git diff`. With copies, the repository is only needed
+when you install or update.
 
 `./install.sh link bash codex chatgpt` sets up the Codex command center
 in Bash, links `~/.codex/AGENTS.md`, and merges both programs' preferences
 into `~/.codex/config.toml`. That file stays local in both modes. See
 [codex](codex/) and [chatgpt](chatgpt/) for what each part sets.
+
+Selecting `claude` or `codex` also installs the shared squash skill
+and builds its hook with Go 1.23 or later. See the
+[shared AI guide](ai/) for setup, usage and recovery.
 
 ## License
 
