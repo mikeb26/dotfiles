@@ -1,0 +1,11 @@
+{
+  "InstanceTypes": [
+    "c8i.large",
+    "c8a.large",
+    "c8i-flex.large",
+    "c7a.large",
+    "c7i.large",
+    "c7i-flex.large"
+  ],
+  "MaxSpotPrice": "0.16"
+}

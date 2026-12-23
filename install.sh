@@ -2,7 +2,7 @@
 # install.sh: install the configs in this repository into your home
 # directory, replacing what is there.
 #
-#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
+#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
 #
 # It asks whether to copy the files or symlink them to this repository,
 # this machine's desktop scale (2x for a 4K-class screen), and which
@@ -33,13 +33,13 @@ mode=
 scale=
 scale_file=$config_home/desktop-scale
 parts=()
-all_parts=(fonts bash claude codex chatgpt sysctl emacs git gdb ghostty htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
+all_parts=(fonts bash claude codex chatgpt sysctl emacs git gdb ghostty spotsh htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
 backed_up=0
 placed=0
 
 usage()
 {
-    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
+    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
     exit 2
 }
 
@@ -464,6 +464,13 @@ install_ghostty()
     place ghostty/ghostty-tab.desktop "$data_home/applications/ghostty-tab.desktop"
 }
 
+install_spotsh()
+{
+    echo "spotsh:"
+    place spotsh/config.json "$config_home/spotsh/config.json"
+    place spotsh/providers/aws/ec2/spot.json "$config_home/spotsh/providers/aws/ec2/spot.json"
+}
+
 # htop rewrites its config file whenever a setting changes in its Setup
 # screen, replacing a symlink with a file, so it is always copied.
 install_htop()
@@ -871,7 +878,7 @@ while [ $# -gt 0 ]; do
         -n) dry_run=1 ;;
         copy|link) mode=$1 ;;
         1x|2x) scale=${1%x} ;;
-        fonts|bash|claude|codex|chatgpt|sysctl|emacs|git|gdb|ghostty|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
+        fonts|bash|claude|codex|chatgpt|sysctl|emacs|git|gdb|ghostty|spotsh|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
         *) usage ;;
     esac
     shift

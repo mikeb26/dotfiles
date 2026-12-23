@@ -13,6 +13,7 @@ emacs/   ~/.emacs.d: early-init.el, init.el, init.d/
 git/     git config, tkdiff and its histogram diff
 gdb/     gdb: saved history, pretty structs, debug symbols, Go helpers
 ghostty/ Ghostty terminal: font, colors, tabs
+spotsh/  Spot Shell: Debian 13 on AWS EC2 Spot, instance types and price cap
 htop/    htop: thread rows hidden, more meters, a Tree tab
 btop/    btop, the graphing monitor: Ghostty's colors, 1 s refresh
 gtk/     GTK look and settings that differ from the defaults

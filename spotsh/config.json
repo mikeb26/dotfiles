@@ -1,0 +1,4 @@
+{
+  "DefaultProvider": "aws/ec2/spot",
+  "DefaultOS": "debian13"
+}
