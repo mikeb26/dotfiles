@@ -62,3 +62,17 @@ ln -s /bin/true "$work/aws-cli/v2/current/bin/aws"
 run setup_aws </dev/null
 grep -q 'AWS CLI v2 is installed' "$work/log"
 [ ! -s "$work/calls" ]
+
+# Offer to remove Debian's package only if it is installed.
+run remove_old_aws </dev/null
+[ ! -s "$work/calls" ]
+test_awscli='deinstall ok config-files' run remove_old_aws </dev/null
+[ ! -s "$work/calls" ]
+export test_awscli='install ok installed'
+test_dry_run=1 run remove_old_aws </dev/null
+grep -q "Would remove Debian's awscli" "$work/log"
+[ ! -s "$work/calls" ]
+run remove_old_aws <<<n
+[ ! -s "$work/calls" ]
+run remove_old_aws <<<y
+[ "$(cat "$work/calls")" = 'sudo apt-get remove awscli' ]

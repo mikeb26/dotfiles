@@ -95,7 +95,8 @@ APT repository for updates.
 AWS CLI v2 comes from [AWS's installer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html),
 which checks the download's PGP signature and installs for all users in
 `/usr/local/aws-cli`. The script keeps an existing installation there;
-update it with `sudo aws update`.
+update it with `sudo aws update`. It asks separately before removing
+Debian's awscli package.
 
 The script offers to install the latest stable [Go toolchain](https://go.dev/dl/)
 in `/usr/local/go` and checks the download's SHA-256 before installing.

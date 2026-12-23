@@ -15,8 +15,9 @@
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
 # packages, installing Ghostty, AWS CLI v2, ChatGPT Desktop and Go, and
-# removing Debian's Go toolchain. It also asks before installing Claude Code,
-# Codex CLI, gopls and the GitHub releases in your home directory.
+# removing Debian's awscli and Go toolchain. It also asks before installing
+# Claude Code, Codex CLI, gopls and the GitHub releases in your home
+# directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -283,7 +284,23 @@ setup_aws()
     fi
 }
 
+# remove_old_aws: remove Debian's awscli, whether or not v2 is installed
+remove_old_aws()
+{
+    local answer
+    installed awscli || return 0
+    if [ -n "$dry_run" ]; then
+        echo "Would remove Debian's awscli package."
+    else
+        read -r -p "Remove Debian's awscli package with sudo apt-get? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            sudo apt-get remove awscli
+        fi
+    fi
+}
+
 setup_aws
+remove_old_aws
 
 if is_root_host; then
     echo "Skipping AI clients on root host $HOST."
