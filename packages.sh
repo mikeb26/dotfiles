@@ -1,7 +1,8 @@
 #!/bin/bash
 # packages.sh: install the Debian 13 packages the configs in this
-# repository rely on, plus Ghostty, Claude Code, Codex CLI, ChatGPT
-# Desktop and the GitHub releases of spotsh, chesstools and bashgpt.
+# repository rely on, plus Ghostty, AWS CLI v2, Claude Code, Codex CLI,
+# ChatGPT Desktop and the GitHub releases of spotsh, chesstools and
+# bashgpt.
 # Firefox and Dropbox come from Mozilla's and Dropbox's own APT
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 # The Go toolchain from go.dev installs in /usr/local/go and builds
@@ -13,8 +14,8 @@
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
-# packages, installing Ghostty, ChatGPT Desktop and Go, and removing
-# Debian's Go toolchain. It also asks before installing Claude Code,
+# packages, installing Ghostty, AWS CLI v2, ChatGPT Desktop and Go, and
+# removing Debian's Go toolchain. It also asks before installing Claude Code,
 # Codex CLI, gopls and the GitHub releases in your home directory.
 # -n only shows what it would do.
 #
@@ -42,7 +43,8 @@ lm-sensors          bash: sysinfo banner CPU temperature
 curl                bash: sysinfo weather and public IP; program installers
 jq                  Go and GitHub release downloads
 tmux                bash: tmux, screen and byobu
-awscli              bash: AWS helpers
+unzip               AWS CLI installer
+groff-base          AWS CLI: aws help
 openssh-client      spotsh: ssh and scp
 freerdp3-x11        bash: rd
 mpv                 bash: rip
@@ -249,6 +251,40 @@ else
 fi
 
 arch=$(dpkg --print-architecture)
+
+# AWS CLI v2, for the AWS helpers in bash: AWS's own installer, for all
+# users in /usr/local/aws-cli with links in /usr/local/bin
+# (https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+# It checks the download's PGP signature. Update with `sudo aws update`.
+aws_installer=https://awscli.amazonaws.com/v2/install.sh
+aws_dir=/usr/local/aws-cli
+setup_aws()
+{
+    local answer cmd
+    if [ -x "$aws_dir/v2/current/bin/aws" ]; then
+        echo "AWS CLI v2 is installed in $aws_dir."
+        return
+    elif [[ $arch != amd64 && $arch != arm64 ]]; then
+        echo "Skipped AWS CLI v2: no installer for $arch."
+        return
+    elif [ -n "$dry_run" ]; then
+        echo "Would install AWS CLI v2 for all users with sudo and $aws_installer"
+        return
+    fi
+    for cmd in curl gpg unzip; do
+        if ! command -v "$cmd" >/dev/null; then
+            echo "Skipped AWS CLI v2 because the installer needs $cmd." >&2
+            return
+        fi
+    done
+    read -r -p "Install AWS CLI v2 for all users with sudo and $aws_installer? [y/N] " answer
+    if [[ $answer == [Yy]* ]]; then
+        curl -fsSL "$aws_installer" | sudo bash -s -- --system
+    fi
+}
+
+setup_aws
+
 if is_root_host; then
     echo "Skipping AI clients on root host $HOST."
 else
