@@ -130,6 +130,51 @@ func TestCaptureRejectsOperations(t *testing.T) {
 	})
 }
 
+func TestRejectsPendingCherryPickWithCleanIndex(t *testing.T) {
+	for _, backend := range []string{"files", "reftable"} {
+		t.Run(backend, func(t *testing.T) {
+			f := fixture(t)
+			if backend == "reftable" {
+				t.Setenv("LC_ALL", "C")
+				dir := t.TempDir()
+				cmd := exec.Command("git", "init", "--initial-branch=main", "--ref-format=reftable")
+				cmd.Dir = dir
+				if out, err := cmd.CombinedOutput(); err != nil {
+					if strings.Contains(string(out), "unknown option") && strings.Contains(string(out), "ref-format") ||
+						strings.Contains(string(out), "unknown ref storage format 'reftable'") {
+						t.Skipf("Git does not support reftable: %s", out)
+					}
+					t.Fatalf("initialize reftable repository: %v\n%s", err, out)
+				}
+				testGit(t, dir, "fetch", f.Dir, "refs/heads/main")
+				testGit(t, dir, "switch", "-C", "main", "FETCH_HEAD")
+				f.Dir = dir
+			}
+
+			// A branch with this name must not be mistaken for operation state.
+			testGit(t, f.Dir, "branch", "CHERRY_PICK_HEAD")
+			r := prepareVerifyTestRun(t, f)
+			setVerifyTestTip(t, r, f.B)
+
+			pauseWithCleanIndex := func(dir string) {
+				t.Helper()
+				stopSnapshotTestGit(t, dir, "cherry-pick", f.C)
+				testGit(t, dir, "restore", "--source=HEAD", "--staged", "--worktree", "--", "file.txt")
+				if status := testGit(t, dir, "status", "--porcelain"); status != "" {
+					t.Fatalf("pending cherry-pick has changes: %q", status)
+				}
+			}
+			pauseWithCleanIndex(r.Worktree)
+			requireVerifyError(t, r, "candidate worktree", "cherry-pick in progress")
+			if _, err := capture(f.Dir, "main"); err != nil {
+				t.Fatalf("capture original during candidate cherry-pick: %v", err)
+			}
+			pauseWithCleanIndex(f.Dir)
+			requireCaptureError(t, f.Dir, "main", "cherry-pick in progress")
+		})
+	}
+}
+
 func stopSnapshotTestGit(t *testing.T, dir string, args ...string) {
 	t.Helper()
 	cmd := exec.Command("git", args...)
