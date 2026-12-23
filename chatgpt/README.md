@@ -1,5 +1,7 @@
 # chatgpt
 
+Both installers skip ChatGPT Desktop on [root hosts](../README.md#root-hosts).
+
 `./packages.sh` offers to install [ChatGPT Desktop for Linux](https://learn.chatgpt.com/docs/linux/linux-app)
 from OpenAI's `.deb` for amd64 or arm64. The package adds a signed APT
 repository for updates. Start it from the applications menu or run

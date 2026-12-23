@@ -8,6 +8,7 @@
 # this machine's desktop scale (2x for a 4K-class screen), and which
 # parts to install, unless given on the command line. -n only shows what
 # it would do.
+# On root hosts, Claude Code, Codex and ChatGPT are unavailable.
 #
 # Nothing is deleted: each file it replaces moves to
 # ~/.dotfiles-backup/<time>/, keeping its path under your home directory.
@@ -846,7 +847,19 @@ ask()
     [[ $answer == [Yy]* ]]
 }
 
+part_allowed()
+{
+    case $1 in
+        claude|codex|chatgpt) ! is_root_host ;;
+        *) return 0 ;;
+    esac
+}
+
 while [ $# -gt 0 ]; do
+    if ! part_allowed "$1"; then
+        echo "Refusing to install $1 on root host $HOST." >&2
+        exit 1
+    fi
     case $1 in
         -n) dry_run=1 ;;
         copy|link) mode=$1 ;;
@@ -871,6 +884,7 @@ fi
 
 if [ ${#parts[@]} -eq 0 ]; then
     for part in "${all_parts[@]}"; do
+        part_allowed "$part" || continue
         ask "Install $part? [Y/n]" y && parts+=("$part")
     done
 fi

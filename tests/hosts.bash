@@ -41,8 +41,24 @@ for test_host in hAmMeR.example.test mouse sati VISHNU; do
 done
 [ ! -e "$HOME/.dotfiles-backup" ]
 
+# Reject even mixed requests before writing files or building a hook.
+for client in claude codex chatgpt; do
+    if ./install.sh copy bash "$client" >"$work/log" 2>&1; then exit 1; fi
+    grep -q "Refusing to install $client on root host" "$work/log"
+done
+[ "$(ls -A "$HOME")" = .xscreensaver ]
+if ./install.sh -n link codex >"$work/log" 2>&1; then exit 1; fi
+grep -q 'Refusing to install codex' "$work/log"
+
+# A terminal makes read -p display its prompts. Decline every part.
+printf 'n\n%.0s' {1..30} | script -qec './install.sh -n copy 1x' /dev/null >"$work/log"
+grep -q 'Install emacs?' "$work/log"
+if grep -Eq 'Install (claude|codex|chatgpt)\?' "$work/log"; then exit 1; fi
+
 ./packages.sh -n >"$work/log"
 grep -q '^  xscreensaver-data ' "$work/log"
+grep -q '^  jq ' "$work/log"
+if grep -Eiq 'tomlkit|claude|codex|chatgpt' "$work/log"; then exit 1; fi
 
 ./install.sh copy bash emacs >"$work/log"
 [ ! -e "$HOME/.bashrc.d/23-ai.bash" ]
@@ -80,3 +96,7 @@ check_bash vm "$HOME/.bashrc.d"
 cmp xscreensaver/xscreensaver "$HOME/.xscreensaver"
 grep -Eq '^mode:[[:space:]]+blank$' "$HOME/.xscreensaver"
 grep -Eq '^lock:[[:space:]]+False$' "$HOME/.xscreensaver"
+./packages.sh -n >"$work/log"
+for item in python3-tomlkit 'Claude Code' 'Codex CLI' 'ChatGPT Desktop'; do
+    grep -q "$item" "$work/log"
+done

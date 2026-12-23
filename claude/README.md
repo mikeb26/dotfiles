@@ -7,6 +7,8 @@ claude.json    keys to set in ~/.claude.json
 
 ## Install
 
+Both installers skip Claude Code on [root hosts](../README.md#root-hosts).
+
 `./packages.sh` at the top of the repository installs the `claude`
 program itself, with Anthropic's installer. It goes in `~/.local/bin`,
 which bash's 10-env.bash adds to PATH if it exists when the shell starts.

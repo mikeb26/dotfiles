@@ -65,6 +65,13 @@ hostname exactly, ignoring case and the domain. For example,
 `Hammer.example.org` matches `hammer`, while `hammer-deb13-vm` is a
 separate host.
 
+On root hosts, `packages.sh` skips Claude Code, Codex CLI and ChatGPT
+Desktop. `install.sh` omits them from the menu and refuses an explicit
+request for any of them before making changes. This also keeps their
+hooks, skills, settings and Bash helpers out of the install. Existing
+clients stay in place. Emacs includes gptel on every host, and Bash
+loads BashGPT completion wherever its script is installed.
+
 XScreenSaver starts after ten minutes. Root hosts run Galaxy and require
 a password to unlock. All other hosts show a black screen without locking.
 

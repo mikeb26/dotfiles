@@ -6,6 +6,7 @@
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 # The Go toolchain from go.dev installs in /usr/local/go and builds
 # gopls for Emacs in ~/go/bin.
+# Root hosts skip the AI clients and their dedicated dependencies.
 #
 #   ./packages.sh [-n]
 #
@@ -38,8 +39,7 @@ bc                  bash: sysinfo banner arithmetic
 sysstat             bash: sysinfo banner CPU use (mpstat)
 lm-sensors          bash: sysinfo banner CPU temperature
 curl                bash: sysinfo weather and public IP; program installers
-jq                  claude: preferences in ~/.claude.json; Go downloads
-python3-tomlkit     codex, chatgpt: preferences in ~/.codex/config.toml
+jq                  Go downloads
 tmux                bash: tmux, screen and byobu
 awscli              bash: AWS helpers
 freerdp3-x11        bash: rd
@@ -73,6 +73,8 @@ dropbox             bash: Dropbox status check, from the Dropbox APT repository
 '
 if is_root_host; then
     packages+='xscreensaver-data   xscreensaver: galaxy'
+else
+    packages+='python3-tomlkit     codex, chatgpt: preferences in ~/.codex/config.toml'
 fi
 
 dry_run=
@@ -244,59 +246,62 @@ else
     fi
 fi
 
-# Claude Code: the native installer Anthropic recommends
-# (https://code.claude.com/docs/en/setup). It installs for this user only,
-# without sudo, as ~/.local/bin/claude, and Claude Code then updates itself.
-# A new install may not be in PATH until the next shell.
-claude_installer=https://claude.ai/install.sh
-if command -v claude >/dev/null || [ -x ~/.local/bin/claude ]; then
-    echo "Claude Code is installed."
-elif [ -n "$dry_run" ]; then
-    echo "Would install Claude Code with $claude_installer"
-else
-    read -r -p "Install Claude Code with $claude_installer? [y/N] " answer
-    if [[ $answer == [Yy]* ]]; then
-        curl -fsSL "$claude_installer" | bash
-    fi
-fi
-
-# Codex CLI: https://learn.chatgpt.com/docs/config-file/environment-variables
-# Give the installer the PATH that 10-env.bash sets once the directory
-# exists, so it won't append a second PATH setting to ~/.bashrc.
-codex_installer=https://chatgpt.com/codex/install.sh
-codex_bin=${CODEX_INSTALL_DIR:-$HOME/.local/bin}
-if command -v codex >/dev/null || [ -x "$codex_bin/codex" ]; then
-    echo "Codex CLI is installed."
-elif [ -n "$dry_run" ]; then
-    echo "Would install Codex CLI with $codex_installer"
-else
-    read -r -p "Install Codex CLI with $codex_installer? [y/N] " answer
-    if [[ $answer == [Yy]* ]]; then
-        curl -fsSL "$codex_installer" | PATH="$PATH:$codex_bin" CODEX_NON_INTERACTIVE=1 sh
-    fi
-fi
-
 arch=$(dpkg --print-architecture)
-
-# ChatGPT Desktop: the .deb adds OpenAI's signed APT repository for updates.
-# https://learn.chatgpt.com/docs/linux/linux-app
-chatgpt_deb=https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${arch}.deb
-if installed chatgpt; then
-    echo "ChatGPT Desktop is installed."
-elif [[ $arch != amd64 && $arch != arm64 ]]; then
-    echo "Skipped ChatGPT Desktop: no .deb for $arch."
-elif [ -n "$dry_run" ]; then
-    echo "Would install ChatGPT Desktop with sudo apt-get from $chatgpt_deb"
+if is_root_host; then
+    echo "Skipping AI clients on root host $HOST."
 else
-    read -r -p "Install ChatGPT Desktop and its update repository with sudo apt-get from $chatgpt_deb? [y/N] " answer
-    if [[ $answer == [Yy]* ]]; then
-        (
-            deb=$(mktemp --suffix=.deb)
-            trap 'rm -f "$deb"' EXIT
-            curl -fsSL "$chatgpt_deb" -o "$deb"
-            chmod 644 "$deb"    # readable by APT's _apt user
-            sudo apt-get install "$deb"
-        )
+    # Claude Code: the native installer Anthropic recommends
+    # (https://code.claude.com/docs/en/setup). It installs for this user only,
+    # without sudo, as ~/.local/bin/claude, and Claude Code then updates itself.
+    # A new install may not be in PATH until the next shell.
+    claude_installer=https://claude.ai/install.sh
+    if command -v claude >/dev/null || [ -x ~/.local/bin/claude ]; then
+        echo "Claude Code is installed."
+    elif [ -n "$dry_run" ]; then
+        echo "Would install Claude Code with $claude_installer"
+    else
+        read -r -p "Install Claude Code with $claude_installer? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            curl -fsSL "$claude_installer" | bash
+        fi
+    fi
+
+    # Codex CLI: https://learn.chatgpt.com/docs/config-file/environment-variables
+    # Give the installer the PATH that 10-env.bash sets once the directory
+    # exists, so it won't append a second PATH setting to ~/.bashrc.
+    codex_installer=https://chatgpt.com/codex/install.sh
+    codex_bin=${CODEX_INSTALL_DIR:-$HOME/.local/bin}
+    if command -v codex >/dev/null || [ -x "$codex_bin/codex" ]; then
+        echo "Codex CLI is installed."
+    elif [ -n "$dry_run" ]; then
+        echo "Would install Codex CLI with $codex_installer"
+    else
+        read -r -p "Install Codex CLI with $codex_installer? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            curl -fsSL "$codex_installer" | PATH="$PATH:$codex_bin" CODEX_NON_INTERACTIVE=1 sh
+        fi
+    fi
+
+    # ChatGPT Desktop: the .deb adds OpenAI's signed APT repository for updates.
+    # https://learn.chatgpt.com/docs/linux/linux-app
+    chatgpt_deb=https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${arch}.deb
+    if installed chatgpt; then
+        echo "ChatGPT Desktop is installed."
+    elif [[ $arch != amd64 && $arch != arm64 ]]; then
+        echo "Skipped ChatGPT Desktop: no .deb for $arch."
+    elif [ -n "$dry_run" ]; then
+        echo "Would install ChatGPT Desktop with sudo apt-get from $chatgpt_deb"
+    else
+        read -r -p "Install ChatGPT Desktop and its update repository with sudo apt-get from $chatgpt_deb? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            (
+                deb=$(mktemp --suffix=.deb)
+                trap 'rm -f "$deb"' EXIT
+                curl -fsSL "$chatgpt_deb" -o "$deb"
+                chmod 644 "$deb"    # readable by APT's _apt user
+                sudo apt-get install "$deb"
+            )
+        fi
     fi
 fi
 

@@ -7,6 +7,8 @@ themes/ghostty-ayu.tmTheme  syntax colors for code blocks and diffs
 
 ## Install
 
+Both installers skip Codex on [root hosts](../README.md#root-hosts).
+
 `./packages.sh` at the top of the repository offers to install Codex CLI
 with [OpenAI's installer](https://learn.chatgpt.com/docs/config-file/environment-variables#installer-variables).
 It goes in `~/.local/bin`, which Bash adds to PATH on the next start.

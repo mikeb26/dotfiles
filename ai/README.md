@@ -8,6 +8,9 @@ tree. It never pushes.
 
 ## Install
 
+The installer refuses to install the clients and their shared tools on
+[root hosts](../README.md#root-hosts).
+
 From the repository root, run `./install.sh claude`,
 `./install.sh codex` or `./install.sh claude codex`. Installation
 requires Go 1.23 or later. The workflow uses Git with
