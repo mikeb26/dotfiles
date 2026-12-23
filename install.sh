@@ -781,7 +781,7 @@ install_x11()
 }
 
 # xscreensaver_galaxy FILE: print the xscreensaver config FILE changed to
-# run only galaxy, as $galaxy_command. "selected" is galaxy's position in
+# lock and run only galaxy, as $galaxy_command. "selected" is its position in
 # the programs list, counting from 0. Fails if galaxy is not in the list.
 xscreensaver_galaxy()
 {
@@ -797,6 +797,7 @@ xscreensaver_galaxy()
         next
     }
     FNR == 1 && !line { exit 1 }
+    /^lock:/     { print "lock:\t\tTrue"; next }
     /^mode:/     { print "mode:\t\tone"; next }
     /^selected:/ { print "selected:\t" sel; next }
     FNR == line  { print "\t\t\t\t" cmd "\t\\n\\"; skip = !ends(); next }
@@ -825,7 +826,7 @@ install_xscreensaver()
         if [ -e "$dest" ] || [ -L "$dest" ]; then
             backup "$dest"
         fi
-        say "write $dest: xscreensaver/xscreensaver with galaxy, for $HOST"
+        say "write $dest: galaxy with password locking for root host $HOST"
         run install -m 0644 "$tmp" "$dest"
     fi
     rm -f "$tmp"

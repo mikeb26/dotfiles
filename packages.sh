@@ -69,9 +69,11 @@ x11-xkb-utils       x11: setxkbmap
 xinput              x11: trackball settings
 autocutsel          x11: one clipboard
 xscreensaver        xscreensaver
-xscreensaver-data   xscreensaver: galaxy
 dropbox             bash: Dropbox status check, from the Dropbox APT repository
 '
+if is_root_host; then
+    packages+='xscreensaver-data   xscreensaver: galaxy'
+fi
 
 dry_run=
 case ${1:-} in

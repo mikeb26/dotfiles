@@ -22,7 +22,7 @@ lxqt/    LXQt settings that differ from Debian's defaults
 xfwm4/   xfwm4 window manager settings that differ from the defaults
 x11/     ~/.xsessionrc and ~/.Xresources: mouse, keyboard, one clipboard,
          desktop scale
-xscreensaver/ ~/.xscreensaver: blank screen, or galaxy on some hosts
+xscreensaver/ ~/.xscreensaver: locked Galaxy on root hosts, blank elsewhere
 ```
 
 ## Look and feel
@@ -64,6 +64,9 @@ Both installers and Bash use the `root_hosts` list in
 hostname exactly, ignoring case and the domain. For example,
 `Hammer.example.org` matches `hammer`, while `hammer-deb13-vm` is a
 separate host.
+
+XScreenSaver starts after ten minutes. Root hosts run Galaxy and require
+a password to unlock. All other hosts show a black screen without locking.
 
 ## Packages
 

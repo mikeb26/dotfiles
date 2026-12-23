@@ -28,6 +28,8 @@ grep -q 'Cannot determine' "$work/log"
 for test_host in hAmMeR.example.test mouse sati VISHNU; do
     ./install.sh link xscreensaver >"$work/log"
     [ ! -L "$HOME/.xscreensaver" ]
+    grep -Eq '^lock:[[:space:]]+True$' "$HOME/.xscreensaver"
+    grep -Eq '^lockTimeout:[[:space:]]+0:00:00$' "$HOME/.xscreensaver"
     grep -Eq '^mode:[[:space:]]+one$' "$HOME/.xscreensaver"
     awk '
         /^selected:/ { selected = $2 }
@@ -38,6 +40,9 @@ for test_host in hAmMeR.example.test mouse sati VISHNU; do
     ' "$HOME/.xscreensaver"
 done
 [ ! -e "$HOME/.dotfiles-backup" ]
+
+./packages.sh -n >"$work/log"
+grep -q '^  xscreensaver-data ' "$work/log"
 
 # A VM whose name starts with a root hostname is a separate host.
 test_host=hammer-deb13-vm.example.test

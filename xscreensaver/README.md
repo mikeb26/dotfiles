@@ -1,17 +1,15 @@
 # xscreensaver
 
-`xscreensaver` is `~/.xscreensaver`: a blank screen after 10 minutes, no
-lock.
+After ten minutes, [root hosts](../README.md#root-hosts) run Galaxy
+and require a password immediately. Other hosts show a black screen
+without locking.
 
-On [root hosts](../README.md#root-hosts), the screen
-saver is galaxy instead: `hammer`, `mouse`, `sati` and `vishnu`. There
-`install.sh` writes the same file with three changes: `mode: one`,
-`selected:` set to galaxy's position in the programs list, and galaxy's
-entry replaced with `galaxy_command`, defined in `install.sh`.
-Names are matched without the domain, ignoring case.
+`./install.sh xscreensaver` uses the checked-in file as the blank-screen
+configuration. On root hosts it enables locking, sets `mode` to `one`,
+sets `selected` to Galaxy's position in the programs list and replaces
+that entry with `galaxy_command` from `install.sh`.
 
-`./install.sh xscreensaver` always copies it, even when the rest is
-linked: the file depends on the host, and `xscreensaver-settings`
-rewrites it in full whenever a setting is changed. Copy changes worth
-keeping back here from a host that isn't on the list, so the galaxy
-settings don't become everyone's.
+The installer always copies `~/.xscreensaver`, even in link mode.
+`xscreensaver-settings` rewrites it in full whenever a setting changes.
+Copy changes back here from a non-root host to keep the blank-screen
+defaults.
