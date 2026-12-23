@@ -65,6 +65,11 @@ define customCode {
         }
     }
     tk_focusFollowsMouse
+    # Move the text one line in the arrow's direction, even over the gutters.
+    foreach pane {LeftText LeftInfo LeftCB RightText RightInfo RightCB} {
+        bind $w($pane) <Up>   {%W yview scroll  1 units; break}
+        bind $w($pane) <Down> {%W yview scroll -1 units; break}
+    }
     after 150 {
         catch {exec wmctrl -x -r tkdiff.Tkdiff -b add,maximized_vert,maximized_horz}
     }
