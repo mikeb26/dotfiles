@@ -121,6 +121,11 @@ before replacing an existing installation.
 It also saves the kernel settings in `bash/bashrc.d/75-sysctl.bash` to
 `/etc/sysctl.d/local.conf` and applies them with sudo, and asks first.
 
+It offers to switch the kernel from Debian's default voluntary preemption
+to `preempt=full`, both now and at every boot, through GRUB and
+`/etc/default/grub.d/preempt.cfg`. To see the mode in use, run
+`sudo cat /sys/kernel/debug/sched/preempt`; it is in parentheses.
+
 `./packages.sh -n` only lists.
 
 ## Install

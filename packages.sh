@@ -7,7 +7,8 @@
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 # The Go toolchain from go.dev installs in /usr/local/go and builds
 # gopls for Emacs in ~/go/bin.
-# It also saves the kernel settings bash/bashrc.d/75-sysctl.bash wants.
+# It also saves the kernel settings bash/bashrc.d/75-sysctl.bash wants,
+# and boots the kernel with full preemption.
 # Root hosts skip Claude Code, Codex CLI, ChatGPT Desktop and their
 # dedicated dependencies.
 #
@@ -15,10 +16,11 @@
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
-# packages, saving kernel settings in /etc/sysctl.d, installing Ghostty,
-# AWS CLI v2, ChatGPT Desktop and Go, and removing Debian's awscli and Go
-# toolchain. It also asks before installing Claude Code, Codex CLI, gopls
-# and the GitHub releases in your home directory.
+# packages, saving kernel settings in /etc/sysctl.d, setting the kernel's
+# preemption mode in /etc/default/grub.d, installing Ghostty, AWS CLI v2,
+# ChatGPT Desktop and Go, and removing Debian's awscli and Go toolchain. It
+# also asks before installing Claude Code, Codex CLI, gopls and the GitHub
+# releases in your home directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -283,6 +285,54 @@ setup_sysctl()
 }
 
 setup_sysctl
+
+# setup_preempt: boot with preempt=full, where Debian's kernel defaults to
+# voluntary preemption, and switch the running kernel too. The mode is not
+# a sysctl, and debugfs forgets it at boot, so GRUB passes it to the kernel.
+preempt_conf=/etc/default/grub.d/preempt.cfg
+preempt_debugfs=/sys/kernel/debug/sched/preempt
+update_grub=/usr/sbin/update-grub    # not in a user's PATH
+setup_preempt()
+{
+    local answer
+    # shellcheck disable=SC2016    # GRUB expands the variable
+    local text='GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT preempt=full"'
+
+    if [ "$(cat "$preempt_conf" 2>/dev/null)" = "$text" ]; then
+        echo "GRUB boots the kernel with preempt=full."
+        return
+    fi
+    if [[ $(uname -v) != *PREEMPT_DYNAMIC* ]]; then
+        echo "This kernel cannot change its preemption mode: skipping preempt=full."
+        return
+    fi
+    if [ ! -x "$update_grub" ]; then
+        echo "This machine has no update-grub: skipping preempt=full."
+        return
+    fi
+
+    echo "  add preempt=full to the kernel command line in $preempt_conf"
+    echo "  change the running kernel's preemption mode to full now"
+    if [ -n "$dry_run" ]; then
+        echo "Would make the preemption changes above."
+        return
+    fi
+    read -r -p "Make the preemption changes above with sudo? [y/N] " answer
+    [[ $answer == [Yy]* ]] || return 0
+
+    sudo install -d -m 0755 "${preempt_conf%/*}"
+    printf '%s\n' "$text" | sudo tee "$preempt_conf" >/dev/null
+    if ! sudo "$update_grub"; then
+        sudo rm -f "$preempt_conf"     # so the next run tries again
+        echo "update-grub failed: preempt=full is not set." >&2
+        return 1
+    fi
+    # Secure Boot's lockdown mode can forbid this write.
+    echo full | sudo tee "$preempt_debugfs" >/dev/null ||
+        echo "Could not switch the running kernel: reboot to use preempt=full." >&2
+}
+
+setup_preempt
 
 # Ghostty: Debian 13 has no package. Ghostty's install page
 # (https://ghostty.org/docs/install/binary) points to the community .deb
