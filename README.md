@@ -118,6 +118,9 @@ On amd64 and arm64, it offers to install or update the latest
 which Bash adds to `PATH`. It checks the archive against GitHub's SHA-256
 before replacing an existing installation.
 
+It also saves the kernel settings in `bash/bashrc.d/75-sysctl.bash` to
+`/etc/sysctl.d/local.conf` and applies them with sudo, and asks first.
+
 `./packages.sh -n` only lists.
 
 ## Install
@@ -130,9 +133,8 @@ It asks whether to copy the files or symlink them to this repository,
 then which directories to install. Run `./install.sh -n` first to see
 what it would do. `./install.sh link bash git` skips the questions.
 
-The `sysctl` part is the only one that needs sudo, and asks first: it
-saves the kernel settings in `bash/bashrc.d/75-sysctl.bash` to
-`/etc/sysctl.d/local.conf` and applies them.
+It only changes your home directory and never needs sudo; `packages.sh`
+does everything that does.
 
 Whatever it replaces moves to `~/.dotfiles-backup/<time>/`; running it
 again changes nothing that is already installed the same way.

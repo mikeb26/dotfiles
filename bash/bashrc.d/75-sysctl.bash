@@ -1,5 +1,5 @@
 # Kernel settings this machine should have. 80-checks.bash warns about
-# any that are missing, and install.sh sysctl reads this file to set them.
+# any that are missing, and packages.sh reads this file to set them.
 
 # KEY=VALUE must match exactly; KEY>=VALUE means at least VALUE.
 sysctlWanted=(
@@ -24,7 +24,7 @@ function sysctlcheck()
     done < <(__sysctl_problems)
 
     if [ $fix = 1 ]; then
-        echo "  To fix, run in the dotfiles repository:  ./install.sh sysctl"
+        echo "  To fix, run in the dotfiles repository:  ./packages.sh"
     fi
 }
 

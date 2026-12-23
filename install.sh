@@ -2,7 +2,7 @@
 # install.sh: install the configs in this repository into your home
 # directory, replacing what is there.
 #
-#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
+#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
 #
 # It asks whether to copy the files or symlink them to this repository,
 # this machine's desktop scale (2x for a 4K-class screen), and which
@@ -15,8 +15,8 @@
 # Files it already installed the same way are left alone. Per-machine
 # files (bash NN-local*.bash, emacs 90-local-*.el) are never touched.
 #
-# Only sysctl changes anything outside your home directory: it saves
-# kernel settings in /etc/sysctl.d with sudo, and asks first.
+# Nothing here needs root or changes anything outside your home
+# directory; packages.sh does the parts that need sudo.
 
 set -euo pipefail
 
@@ -33,13 +33,13 @@ mode=
 scale=
 scale_file=$config_home/desktop-scale
 parts=()
-all_parts=(fonts bash claude codex chatgpt sysctl emacs git gdb ghostty spotsh htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
+all_parts=(fonts bash claude codex chatgpt emacs git gdb ghostty spotsh htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
 backed_up=0
 placed=0
 
 usage()
 {
-    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [sysctl] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
+    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
     exit 2
 }
 
@@ -342,48 +342,6 @@ install_codex()
 install_chatgpt()
 {
     [[ " ${parts[*]} " == *" codex "* ]] || install_codex
-}
-
-# install_sysctl: save the kernel settings bash/bashrc.d/75-sysctl.bash
-# wants in /etc/sysctl.d/local.conf, keeping the file's other lines, and
-# put them in effect
-install_sysctl()
-{
-    echo "sysctl:"
-    local conf=/etc/sysctl.d/local.conf problems kind key val now tmp
-    # shellcheck source=bash/bashrc.d/75-sysctl.bash
-    . "$repo/bash/bashrc.d/75-sysctl.bash"
-    problems=$(__sysctl_problems)
-    [ -n "$problems" ] || return 0
-
-    tmp=$(mktemp)
-    [ -f "$conf" ] && cat "$conf" >"$tmp"
-    while read -r kind key val now; do
-        if [ "$kind" = saved ]; then
-            say "add '$key = $val' to $conf"
-            sed -i "/^-\{0,1\}${key//./\\.}[[:space:]]*=/d" "$tmp"
-            echo "$key = $val" >>"$tmp"
-        else
-            say "change $key from ${now:-unset} to $val now"
-        fi
-    done <<<"$problems"
-
-    if [ -z "$dry_run" ]; then
-        if ask "  Make the changes above with sudo? [y/N]" n; then
-            if ! cmp -s "$tmp" "$conf"; then
-                if [ -f "$conf" ]; then
-                    mkdir -p "$backup/etc/sysctl.d"
-                    cp -p "$conf" "$backup/etc/sysctl.d/"
-                    backed_up=1
-                fi
-                sudo install -m 0644 "$tmp" "$conf"
-            fi
-            sudo sysctl -q --system
-        else
-            say "skipped"
-        fi
-    fi
-    rm -f "$tmp"
 }
 
 install_emacs()
@@ -878,7 +836,7 @@ while [ $# -gt 0 ]; do
         -n) dry_run=1 ;;
         copy|link) mode=$1 ;;
         1x|2x) scale=${1%x} ;;
-        fonts|bash|claude|codex|chatgpt|sysctl|emacs|git|gdb|ghostty|spotsh|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
+        fonts|bash|claude|codex|chatgpt|emacs|git|gdb|ghostty|spotsh|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
         *) usage ;;
     esac
     shift

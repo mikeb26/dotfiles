@@ -7,6 +7,7 @@
 # repositories; Mozilla's Firefox replaces Debian's firefox-esr.
 # The Go toolchain from go.dev installs in /usr/local/go and builds
 # gopls for Emacs in ~/go/bin.
+# It also saves the kernel settings bash/bashrc.d/75-sysctl.bash wants.
 # Root hosts skip Claude Code, Codex CLI, ChatGPT Desktop and their
 # dedicated dependencies.
 #
@@ -14,10 +15,10 @@
 #
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
-# packages, installing Ghostty, AWS CLI v2, ChatGPT Desktop and Go, and
-# removing Debian's awscli and Go toolchain. It also asks before installing
-# Claude Code, Codex CLI, gopls and the GitHub releases in your home
-# directory.
+# packages, saving kernel settings in /etc/sysctl.d, installing Ghostty,
+# AWS CLI v2, ChatGPT Desktop and Go, and removing Debian's awscli and Go
+# toolchain. It also asks before installing Claude Code, Codex CLI, gopls
+# and the GitHub releases in your home directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -234,6 +235,54 @@ else
         sudo apt-get install "${missing[@]}"
     fi
 fi
+
+# setup_sysctl: save the kernel settings bash/bashrc.d/75-sysctl.bash
+# wants in /etc/sysctl.d/local.conf, keeping the file's other lines, and
+# put them in effect. The old file is kept in ~/.dotfiles-backup/<time>/.
+setup_sysctl()
+{
+    local conf=/etc/sysctl.d/local.conf problems kind key val now tmp answer backup
+    # shellcheck source=bash/bashrc.d/75-sysctl.bash
+    . "$repo_dir/bash/bashrc.d/75-sysctl.bash"
+    problems=$(__sysctl_problems)
+    if [ -z "$problems" ]; then
+        echo "The kernel settings are saved and in effect."
+        return
+    fi
+
+    tmp=$(mktemp)
+    [ -f "$conf" ] && cat "$conf" >"$tmp"
+    while read -r kind key val now; do
+        if [ "$kind" = saved ]; then
+            echo "  add '$key = $val' to $conf"
+            sed -i "/^-\{0,1\}${key//./\\.}[[:space:]]*=/d" "$tmp"
+            echo "$key = $val" >>"$tmp"
+        else
+            echo "  change $key from ${now:-unset} to $val now"
+        fi
+    done <<<"$problems"
+
+    if [ -n "$dry_run" ]; then
+        echo "Would make the kernel settings changes above."
+    else
+        read -r -p "Make the kernel settings changes above with sudo? [y/N] " answer
+        if [[ $answer == [Yy]* ]]; then
+            if ! cmp -s "$tmp" "$conf"; then
+                if [ -f "$conf" ]; then
+                    backup=$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)/etc/sysctl.d
+                    mkdir -p "$backup"
+                    cp -p "$conf" "$backup/"
+                    echo "Backed up $conf to $backup."
+                fi
+                sudo install -m 0644 "$tmp" "$conf"
+            fi
+            sudo sysctl -q --system
+        fi
+    fi
+    rm -f "$tmp"
+}
+
+setup_sysctl
 
 # Ghostty: Debian 13 has no package. Ghostty's install page
 # (https://ghostty.org/docs/install/binary) points to the community .deb
