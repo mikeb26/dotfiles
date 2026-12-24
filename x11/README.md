@@ -1,7 +1,17 @@
 # x11
 
 `~/.xsessionrc` sets the desktop scale (see the top README), mouse
-speed and Caps Lock as Ctrl at X11 login.
+speed and keyboard mappings at X11 login. Caps Lock normally acts as Ctrl.
+
+On [foot pedal hosts](../bash/README.md#foot-pedal-hosts), left Ctrl and
+Caps Lock do nothing on full keyboards. The pedal still sends left Ctrl
+and right Ctrl still works. X11 identifies the pedal by USB ID because
+it also appears as a keyboard. This only affects your X11 session.
+
+Install both the Bash and X11 configs on these hosts. `./packages.sh`
+includes `xkbset` so releasing the keyboard's left Ctrl won't cancel a
+held pedal. Run `xmouse` (or `xi`) in a new Bash shell to apply the
+settings without logging out. Run it again after reconnecting a keyboard.
 
 On the Kensington Orbit with Scroll Ring (`047d:2048`) and Orbit Optical
 (`047d:1022`), press left and right together for a middle click. Both

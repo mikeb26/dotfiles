@@ -74,12 +74,17 @@ lxqt                lxqt
 xfwm4               xfwm4
 xfconf              xfwm4: xfconf-query
 x11-xserver-utils   x11: xset, xrdb
-x11-xkb-utils       x11: setxkbmap
-xinput              x11: trackball settings
+x11-xkb-utils       x11: setxkbmap, xkbcomp
+xinput              x11: trackball and keyboard settings
 autocutsel          x11: one clipboard
 xscreensaver        xscreensaver
 dropbox             bash: Dropbox status check, from the Dropbox APT repository
 '
+if [ -n "${FOOT_PEDAL_ID:-}" ]; then
+    packages+='udev                x11: identify full keyboards with udevadm
+xkbset              x11: keep keyboard left Ctrl separate from the foot pedal
+'
+fi
 if is_root_host; then
     packages+='xscreensaver-data   xscreensaver: galaxy'
 else

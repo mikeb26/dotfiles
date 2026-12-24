@@ -63,6 +63,43 @@ xsession_orbit_optical()
     xinput set-prop "$1" 'libinput Accel Profile Enabled' 0 0 1
 }
 
+xsession_product_id()
+{
+    awk '/Device Product ID/ { printf "%04x:%04x", $(NF-1), $NF }'
+}
+
+xsession_keyboard()
+{
+    if [ -z "${FOOT_PEDAL_ID:-}" ]; then
+        # Caps Lock is another Ctrl.
+        setxkbmap -layout us -option ctrl:nocaps
+        return
+    fi
+
+    # The pedal is itself an X keyboard. Skip it even if udev identifies
+    # it as a full keyboard, and skip devices we can't identify.
+    xinput list --short | awk -F'id=' '/\[slave +keyboard/ { print $NF + 0 }' |
+    while read -r id; do
+        props=$(xinput list-props "$id") || continue
+        product=$(printf '%s\n' "$props" | xsession_product_id)
+        case $product in ''|"$FOOT_PEDAL_ID") continue ;; esac
+        node=$(printf '%s\n' "$props" | awk -F'"' '/Device Node/ { print $2 }')
+        [ -n "$node" ] || continue
+        udevadm info -q property "$node" | grep -qx 'ID_INPUT_KEYBOARD=1' || continue
+
+        # Swallow both press and release. Overlay left Ctrl onto the
+        # disabled Caps Lock so its release can't release a held pedal.
+        setxkbmap -layout us -print |
+            sed -e 's/+ctrl(nocaps)//g' -e '/xkb_symbols/s/};/\
+                replace key <LCTL> { [ VoidSymbol ], repeat=no, overlay1=<CAPS>,\
+                    actions[Group1]=[ Message(report=none, genKeyEvent=false) ] };\
+                replace key <CAPS> { [ VoidSymbol ], repeat=no,\
+                    actions[Group1]=[ Message(report=none, genKeyEvent=false) ] };\
+            };/' |
+            xkbcomp -w 0 -i "$id" - "$DISPLAY" && xkbset overlay1
+    done
+}
+
 xsession_input()
 {
     # Legacy X11 acceleration factor 5, threshold 4. libinput handles its own.
@@ -82,9 +119,7 @@ xsession_input()
 
         # Left + right is middle on both two-button Orbits (Scroll Ring
         # and Optical). Match USB IDs even if X just calls one "USB Orbit".
-        usb_id=$(printf '%s\n' "$props" | awk '/Device Product ID/ {
-            printf "%04x:%04x", $(NF-1), $NF
-        }')
+        usb_id=$(printf '%s\n' "$props" | xsession_product_id)
         case "$usb_id" in
             047d:2048|047d:1022) middle=yes ;;
         esac
@@ -103,8 +138,7 @@ xsession_input()
         fi
     done
 
-    # Caps Lock is another Ctrl
-    setxkbmap -layout us -option ctrl:nocaps
+    xsession_keyboard
 }
 
 xsession_clipboard()
@@ -121,4 +155,5 @@ xsession_clipboard()
 xsession_scale || :
 xsession_input || :
 xsession_clipboard || :
-unset -f xsession_scale xsession_orbit_optical xsession_input xsession_clipboard
+unset -f xsession_scale xsession_orbit_optical xsession_product_id xsession_keyboard \
+    xsession_input xsession_clipboard

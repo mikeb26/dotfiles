@@ -41,6 +41,10 @@ for test_host in hAmMeR.example.test mouse sati VISHNU; do
 done
 [ ! -e "$HOME/.dotfiles-backup" ]
 
+# Only foot-pedal hosts need the keyboard overlay.
+test_host=hAmMeR.example.test ./packages.sh -n >"$work/log"
+grep -q '^  xkbset ' "$work/log"
+
 # Reject even mixed requests before writing files or building a hook.
 for client in claude codex chatgpt; do
     if ./install.sh copy bash "$client" >"$work/log" 2>&1; then exit 1; fi
@@ -56,6 +60,7 @@ grep -q 'Install emacs?' "$work/log"
 if grep -Eq 'Install (claude|codex|chatgpt)\?' "$work/log"; then exit 1; fi
 
 ./packages.sh -n >"$work/log"
+if grep -q '^  xkbset ' "$work/log"; then exit 1; fi
 grep -q '^  xscreensaver-data ' "$work/log"
 grep -q '^  jq ' "$work/log"
 if grep -Eiq 'tomlkit|claude|codex|chatgpt' "$work/log"; then exit 1; fi

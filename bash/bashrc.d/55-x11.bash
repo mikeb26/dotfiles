@@ -1,4 +1,4 @@
-# X11: display toggle, and re-running the session's mouse setup.
+# X11: display toggle, and re-running the session's input setup.
 
 # td: toggle X display on and off for this shell
 function td ()
@@ -15,11 +15,11 @@ function td ()
     fi
 }
 
-# xmouse: set up the mouse, trackball and Caps Lock again, e.g. after
-# plugging in a trackball. X session start does this once; the setup
-# itself lives in ~/.xsessionrc (x11/xsessionrc in the repository).
+# xmouse: repeat the login settings after plugging in a mouse,
+# trackball or keyboard.
 function xmouse ()
 {
+    # shellcheck source=x11/xsessionrc
     . ~/.xsessionrc
 }
 alias xi='xmouse'

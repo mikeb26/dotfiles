@@ -9,7 +9,7 @@ bashrc             ~/.bashrc: loads bashrc.d/*.bash in name order
 bash_profile       ~/.bash_profile: login shells just load ~/.bashrc
 bash_logout        ~/.bash_logout: clear the console on logout
 bashrc.d/
-  00-hosts.bash    short hostname and root hosts      (every shell)
+  00-hosts.bash    short hostname, root and foot pedal hosts (every shell)
   10-env.bash      editor, pager, locale, PATH       (every shell)
   12-dev.bash      Go, Java, .NET, Pulumi             (every shell)
   15-creds.bash    loads ~/.bash_creds                (every shell)
@@ -78,6 +78,14 @@ On [root hosts](../README.md#root-hosts), the installer skips
 Elsewhere, `codex` opens the command center (`codex agents`).
 If you supply arguments, `codex` passes them through unchanged. The
 first Tab loads `codex completion bash`.
+
+## Foot pedal hosts
+
+`foot_pedal_hosts` in [00-hosts.bash](bashrc.d/00-hosts.bash) lists each
+lowercase short hostname and the USB vendor and product IDs of its pedal.
+On `hammer`, Bash exports `FOOT_PEDAL_ID=3553:b001` for the PCsensor
+FootSwitch. [X11](../x11/) leaves that device alone and disables left
+Ctrl and Caps Lock on the keyboards. Right Ctrl still works.
 
 ## Private files
 
