@@ -8,7 +8,8 @@
 # The Go toolchain from go.dev installs in /usr/local/go and builds
 # gopls for Emacs in ~/go/bin.
 # It also saves the kernel settings bash/bashrc.d/75-sysctl.bash wants,
-# and boots the kernel with full preemption.
+# and boots the kernel with full preemption. Hosts in tsc_hosts also boot
+# with the TSC forced as the clocksource.
 # Root hosts skip Claude Code, Codex CLI, ChatGPT Desktop and their
 # dedicated dependencies.
 #
@@ -17,10 +18,10 @@
 # It asks before each change that needs sudo: adding the Mozilla and
 # Dropbox repositories and removing Debian's Firefox, installing the missing
 # packages, saving kernel settings in /etc/sysctl.d, setting the kernel's
-# preemption mode in /etc/default/grub.d, installing Ghostty, AWS CLI v2,
-# ChatGPT Desktop and Go, and removing Debian's awscli and Go toolchain. It
-# also asks before installing Claude Code, Codex CLI, gopls and the GitHub
-# releases in your home directory.
+# preemption mode and clocksource in /etc/default/grub.d, installing
+# Ghostty, AWS CLI v2, ChatGPT Desktop and Go, and removing Debian's awscli
+# and Go toolchain. It also asks before installing Claude Code, Codex CLI,
+# gopls and the GitHub releases in your home directory.
 # -n only shows what it would do.
 #
 # Firefox keeps its profiles in your home directory, so removing
@@ -333,6 +334,47 @@ setup_preempt()
 }
 
 setup_preempt
+
+# setup_tsc: boot the hosts below with the TSC forced as the clocksource.
+# tsc=reliable turns off the kernel's checks that the TSC is stable, so list
+# only machines whose TSC is known to be good. Names are lowercase short
+# hostnames, matched like root_hosts in 00-hosts.bash.
+tsc_hosts=(hammer)
+tsc_conf=/etc/default/grub.d/tsc.cfg
+setup_tsc()
+{
+    local answer params='tsc=reliable clocksource=tsc'
+    local text="GRUB_CMDLINE_LINUX_DEFAULT=\"\$GRUB_CMDLINE_LINUX_DEFAULT $params\""
+
+    [[ " ${tsc_hosts[*]} " == *" ${HOST,,} "* ]] || return 0
+    if [ "$(cat "$tsc_conf" 2>/dev/null)" = "$text" ]; then
+        echo "GRUB boots the kernel with $params."
+        return
+    fi
+    if [ ! -x "$update_grub" ]; then
+        echo "This machine has no update-grub: skipping $params."
+        return
+    fi
+
+    echo "  add $params to the kernel command line in $tsc_conf"
+    if [ -n "$dry_run" ]; then
+        echo "Would make the clocksource change above."
+        return
+    fi
+    read -r -p "Make the clocksource change above with sudo? [y/N] " answer
+    [[ $answer == [Yy]* ]] || return 0
+
+    sudo install -d -m 0755 "${tsc_conf%/*}"
+    printf '%s\n' "$text" | sudo tee "$tsc_conf" >/dev/null
+    if ! sudo "$update_grub"; then
+        sudo rm -f "$tsc_conf"     # so the next run tries again
+        echo "update-grub failed: $params is not set." >&2
+        return 1
+    fi
+    echo "Reboot to use $params."
+}
+
+setup_tsc
 
 # Ghostty: Debian 13 has no package. Ghostty's install page
 # (https://ghostty.org/docs/install/binary) points to the community .deb

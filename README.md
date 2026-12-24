@@ -126,6 +126,12 @@ to `preempt=full`, both now and at every boot, through GRUB and
 `/etc/default/grub.d/preempt.cfg`. To see the mode in use, run
 `sudo cat /sys/kernel/debug/sched/preempt`; it is in parentheses.
 
+On the hosts in `tsc_hosts` in `packages.sh` (only `hammer` for now), it
+offers to boot with `tsc=reliable clocksource=tsc`, through GRUB and
+`/etc/default/grub.d/tsc.cfg`. This takes effect at the next reboot. To
+see the clocksource in use, run
+`cat /sys/devices/system/clocksource/clocksource0/current_clocksource`.
+
 `./packages.sh -n` only lists.
 
 ## Install
