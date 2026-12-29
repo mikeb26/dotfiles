@@ -675,6 +675,7 @@ install_lxqt()
 {
     echo "lxqt:"
     place lxqt/emacs-ghostty ~/.local/bin/emacs-ghostty
+    place lxqt/lxqt-qlipper-autostart.desktop "$config_home/autostart/lxqt-qlipper-autostart.desktop"
     local dir=$config_home/lxqt tmp f name sysfile changed=0
     tmp=$(mktemp -d)
 

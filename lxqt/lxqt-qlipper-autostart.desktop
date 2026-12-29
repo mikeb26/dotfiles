@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Qlipper
+Exec=qlipper
+OnlyShowIn=LXQt;
+Hidden=true

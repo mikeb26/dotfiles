@@ -26,6 +26,8 @@ What is changed:
 
 - `session.conf`: xfwm4 as the window manager, Ghostty as `TERM`, and
   an Adwaita pointer.
+- `lxqt-qlipper-autostart.desktop` overrides Debian's entry in
+  `/etc/xdg/autostart` so Qlipper stays off at login.
 - `panel.conf`: the quick launch holds VMware, Emacs and a Ghostty tab;
   no show-desktop, keyboard-layout or leave buttons.
 - `globalkeyshortcuts.conf` replaces the system shortcut list. Tap left

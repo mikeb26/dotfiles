@@ -19,6 +19,7 @@ if ! env -i HOME="$work" PATH="$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$work" \
     bash -euo pipefail 2>"$work/log" <<'SESSION'
 ./install.sh copy 1x lxqt >/dev/null
 [ -x "$HOME/.local/bin/emacs-ghostty" ]
+grep -Fxq 'Hidden=true' "$HOME/.config/autostart/lxqt-qlipper-autostart.desktop"
 trap 'kill $(jobs -pr) 2>/dev/null || :' EXIT
 lxqt-globalkeysd &
 gdbus wait --session --timeout 5 org.lxqt.global_key_shortcuts
