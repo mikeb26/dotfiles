@@ -18,16 +18,17 @@
 ;; Never more than two frames (C-x 5 2, emacsclient -c, ... all fail).
 (defconst mbrown-max-frames 2)
 
-(defun mbrown-frame-count ()
-  "Count top-level frames, leaving out popup child frames."
-  (seq-count (lambda (f)
-               (not (or (frame-parameter f 'parent-frame)
-                        (and (daemonp) (eq f terminal-frame)))))
-             (frame-list)))
+(defun mbrown-frames ()
+  "Return the top-level frames from left to right."
+  (sort (seq-remove (lambda (f)
+                      (or (frame-parameter f 'parent-frame)
+                          (and (daemonp) (eq f terminal-frame))))
+                    (frame-list))
+        (lambda (a b) (< (car (frame-position a)) (car (frame-position b))))))
 
 (defun mbrown-limit-frames (&optional parameters)
   (unless (alist-get 'parent-frame parameters)
-    (when (>= (mbrown-frame-count) mbrown-max-frames)
+    (when (>= (length (mbrown-frames)) mbrown-max-frames)
       (user-error "Already %d frames open" mbrown-max-frames))))
 (advice-add 'make-frame :before #'mbrown-limit-frames)
 
@@ -57,7 +58,7 @@ wide, window decorations included."
 
 (defun mbrown-startup-frames ()
   "In a graphical session, start with two side-by-side frames."
-  (when (and (display-graphic-p) (= (mbrown-frame-count) 1))
+  (when (and (display-graphic-p) (= (length (mbrown-frames)) 1))
     (let ((left (selected-frame)))
       (make-frame)
       (mbrown-tile-frames)
