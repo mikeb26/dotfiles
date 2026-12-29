@@ -7,10 +7,10 @@
 # Run it as a program to use it as $EDITOR, e.g.:
 #   export EDITOR=~/.emacs.d/emacs.bash
 #
-# In a graphical session, `emacs [FILES]` sends the files to the running
-# Emacs, which opens them in its current frame and comes to the front.
-# If no Emacs is running, it starts one in the background, which opens
-# with two side-by-side frames.
+# In a graphical session, `emacs [FILES]` reuses the running Emacs or
+# starts one in the background with two side-by-side frames. Emacs shows
+# the first file on the left and the second on the right. With no files,
+# it brings the current frame to the front.
 #
 # With -nw (or -t, --batch, -Q, -q, --daemon), or with no X/Wayland
 # display, it runs a separate Emacs in this terminal as usual.

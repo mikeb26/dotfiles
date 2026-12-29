@@ -33,7 +33,10 @@ and `go.mod` on the right. Use `C-x b` to switch to `README.md`, any
 other files you passed, or `*Buffer List*`. Emacs builds that list when
 you pass three or more files.
 
-On startup, unused frames show `*scratch*`.
+On startup, unused frames show `*scratch*`. If Emacs is already running,
+`emacs main.go` leaves the right frame alone, and plain `emacs` brings
+the current frame to the front. Existing window splits stay in place.
+If you closed a frame, Emacs uses the remaining frame for the first file.
 
 ## Install
 

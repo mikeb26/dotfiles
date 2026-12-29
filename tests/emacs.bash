@@ -69,4 +69,17 @@ stop_emacs
 start_emacs main.go go.mod README.md
 check_frames '(t ("main.go") ("go.mod"))'
 emacsclient -e '(and (get-buffer "README.md") (kill-buffer "*Buffer List*"))' | grep -qx t
+
+# Start on the right and keep the split on that frame.
+emacsclient -e '(progn (other-frame 1) (split-window-below) t)' >/dev/null
+emacs
+check_frames '(nil ("main.go") ("go.mod" "go.mod"))'
+emacs "other file"
+check_frames '(t ("other file") ("go.mod" "go.mod"))'
+emacs README.md main.go extra
+check_frames '(t ("README.md") ("main.go" "go.mod"))'
+emacsclient -e '(and (get-buffer "extra") (get-buffer "*Buffer List*") t)' | grep -qx t
+emacsclient -e '(delete-frame)' >/dev/null
+emacs main.go README.md
+check_frames '(t ("main.go" "go.mod"))'
 stop_emacs

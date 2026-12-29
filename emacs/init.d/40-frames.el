@@ -89,16 +89,20 @@ wide, window decorations included."
   (unless (server-running-p)
     (server-start)))
 
-;; Files sent from the shell open in the current frame, which comes to
-;; the front. Several files at once show a buffer list of them.
+;; Place the files before the server selects the first one.  Otherwise it
+;; can replace the buffer on the right when that frame had focus.
 (defvar mbrown-server-buffers nil)
-(defun mbrown-note-server-buffers (buffers)
-  (setq mbrown-server-buffers buffers))
-(advice-add 'server-visit-files :filter-return #'mbrown-note-server-buffers)
+(defun mbrown-server-visit-files (visit files client &optional nowait)
+  (let ((buffers (funcall visit files client nowait)))
+    (setq mbrown-server-buffers (unless nowait buffers))
+    (when (and nowait buffers (display-graphic-p) (not (process-get client 'frame)))
+      (mbrown-show-buffers (mbrown-frames) buffers))
+    buffers))
+(advice-add 'server-visit-files :around #'mbrown-server-visit-files)
 
+;; Waiting clients ($EDITOR) still get the list of files to finish with C-x #.
 (defun mbrown-server-switch ()
   (when (cdr mbrown-server-buffers)
     (switch-to-buffer (list-buffers-noselect nil mbrown-server-buffers)))
-  (setq mbrown-server-buffers nil)
-  (select-frame-set-input-focus (selected-frame)))
+  (setq mbrown-server-buffers nil))
 (add-hook 'server-switch-hook #'mbrown-server-switch)
