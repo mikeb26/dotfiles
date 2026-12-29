@@ -21,6 +21,7 @@ if ! env -i HOME="$work" PATH="$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$work" \
 [ -x "$HOME/.local/bin/emacs-ghostty" ]
 grep -Fxq 'Hidden=true' "$HOME/.config/autostart/lxqt-qlipper-autostart.desktop"
 grep -Fxq 'unattendedMaxNum=0' "$HOME/.config/lxqt/notifications.conf"
+grep -q '^plugins=.*tray, statusnotifier, volume, worldclock$' "$HOME/.config/lxqt/panel.conf"
 trap 'kill $(jobs -pr) 2>/dev/null || :' EXIT
 lxqt-globalkeysd &
 gdbus wait --session --timeout 5 org.lxqt.global_key_shortcuts
@@ -40,7 +41,7 @@ XF86AudioLowerVolume /panel/volume/down
 XF86AudioMute /panel/volume/mute
 XF86AudioRaiseVolume /panel/volume/up
 XF86Display lxqt-config-monitor
-XF86Eject /panel/mount/eject
+XF86Eject eject
 XF86MonBrightnessDown lxqt-config-brightness -d
 XF86MonBrightnessUp lxqt-config-brightness -i
 KEYS

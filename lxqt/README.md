@@ -30,14 +30,15 @@ What is changed:
   `/etc/xdg/autostart` so Qlipper stays off at login.
 - `notifications.conf` keeps pop-ups but turns off the history of
   missed notifications and its tray icon.
-- `panel.conf`: the quick launch holds VMware, Emacs and a Ghostty tab;
-  no show-desktop, keyboard-layout or leave buttons.
+- `panel.conf` puts VMware, Emacs and a Ghostty tab in quick launch.
+  It omits the show-desktop, keyboard-layout, removable media and
+  leave buttons.
 - `globalkeyshortcuts.conf` replaces the system shortcut list. Tap left
   Super (the Windows key) for the application menu. Ctrl+Alt+T opens a
   Ghostty tab, Ctrl+Alt+L locks the screen and Print Screen takes a
-  screenshot. The dedicated brightness, display, volume, mute and eject
-  keys keep their usual actions. Ctrl+Alt+G and Ctrl+Alt+Shift+G control
-  the layout below.
+  screenshot. The Eject key runs `eject` directly. The brightness,
+  display, volume and mute keys keep their usual actions. Ctrl+Alt+G
+  and Ctrl+Alt+Shift+G control the layout below.
 - `lxqt-powermanagement.conf`: no battery or lid handling; idle
   handling on.
 - `filedialog.conf`: detailed view, thumbnails, folders first.

@@ -72,6 +72,7 @@ adwaita-icon-theme  gtk, lxqt, x11: the mouse pointer
 firefox             firefox, from the Mozilla APT repository
 lxqt                lxqt
 screengrab          lxqt: Print Screen
+eject               lxqt: Eject key
 xfwm4               xfwm4
 xfconf              xfwm4: xfconf-query
 x11-xserver-utils   x11: xset, xrdb
