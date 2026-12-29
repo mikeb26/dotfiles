@@ -3,8 +3,11 @@
 `~/.xsessionrc` sets the desktop scale (see the top README), mouse
 speed and keyboard mappings at X11 login. Caps Lock normally acts as Ctrl.
 
-Ctrl+Alt with keypad plus or minus is available to applications.
-Ctrl+Alt+F1 through Ctrl+Alt+F12 still switch virtual consoles.
+**Ctrl+Alt+Backspace ends the X session immediately.** Unsaved work
+can be lost. Ctrl+Alt with keypad plus or minus is available to
+applications. Ctrl+Alt+F1 through Ctrl+Alt+F12 still switch virtual
+consoles. Linux handles [Magic SysRq](https://docs.kernel.org/admin-guide/sysrq.html)
+independently of X11.
 
 On [foot pedal hosts](../bash/README.md#foot-pedal-hosts), left Ctrl and
 Caps Lock do nothing on full keyboards. Right Ctrl still works. The pedal

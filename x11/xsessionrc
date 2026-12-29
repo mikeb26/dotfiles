@@ -72,9 +72,10 @@ xsession_product_id()
 # all keyboards. Keep Ctrl+Alt+F1 through F12 for virtual consoles.
 xsession_keymap()
 (
-    # Give applications Ctrl+Alt with keypad plus and minus instead of
-    # letting Xorg use them to change video modes.
+    # Ctrl+Alt+Backspace ends the X session. Drop Xorg's video mode
+    # bindings so applications can use Ctrl+Alt with keypad plus and minus.
     shortcuts='
+        include "terminate(ctrl_alt_bksp)"
         replace key <KPAD> { [ KP_Add ] };
         replace key <KPSU> { [ KP_Subtract ] };'
     setxkbmap -layout us -print |

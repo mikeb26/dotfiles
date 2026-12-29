@@ -78,6 +78,10 @@ compile_keymap()
     grep -Eq 'key <KPAD> .*\[ +KP_Add +\]' "$work/compiled"
     grep -Eq 'key <KPSU> .*\[ +KP_Subtract +\]' "$work/compiled"
     [ "$(grep -Ec 'XF86Switch_VT_[0-9]+ \]' "$work/compiled")" = 12 ]
+
+    sed -n '/key <BKSP> {/,/};/p' "$work/compiled" >"$work/backspace"
+    grep -q 'type= "CTRL+ALT"' "$work/backspace"
+    grep -Eq 'BackSpace, +BackSpace, +NoSymbol, +NoSymbol, +Terminate_Server' "$work/backspace"
 }
 
 check_keyboard()
