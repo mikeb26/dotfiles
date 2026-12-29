@@ -68,6 +68,19 @@ xsession_product_id()
     awk '/Device Product ID/ { printf "%04x:%04x", $(NF-1), $NF }'
 }
 
+# Add key definitions to the US layout for just one X input device.
+xsession_keymap()
+{
+    setxkbmap -layout us -print |
+        awk -v keys="$2" '
+            /xkb_symbols/ {
+                gsub(/\+ctrl\(nocaps\)/, "")
+                sub(/};/, keys "\n    };")
+            }
+            { print }
+        ' | xkbcomp -w 0 -i "$1" - "$DISPLAY"
+}
+
 xsession_keyboard()
 {
     if [ -z "${FOOT_PEDAL_ID:-}" ]; then
@@ -89,14 +102,12 @@ xsession_keyboard()
 
         # Swallow both press and release. Overlay left Ctrl onto the
         # disabled Caps Lock so its release can't release a held pedal.
-        setxkbmap -layout us -print |
-            sed -e 's/+ctrl(nocaps)//g' -e '/xkb_symbols/s/};/\
-                replace key <LCTL> { [ VoidSymbol ], repeat=no, overlay1=<CAPS>,\
-                    actions[Group1]=[ Message(report=none, genKeyEvent=false) ] };\
-                replace key <CAPS> { [ VoidSymbol ], repeat=no,\
-                    actions[Group1]=[ Message(report=none, genKeyEvent=false) ] };\
-            };/' |
-            xkbcomp -w 0 -i "$id" - "$DISPLAY" && xkbset overlay1
+        xsession_keymap "$id" '
+            replace key <LCTL> { [ VoidSymbol ], repeat=no, overlay1=<CAPS>,
+                actions[Group1]=[ Message(report=none, genKeyEvent=false) ] };
+            replace key <CAPS> { [ VoidSymbol ], repeat=no,
+                actions[Group1]=[ Message(report=none, genKeyEvent=false) ] };' &&
+            xkbset overlay1
     done
 }
 
@@ -161,5 +172,5 @@ xsession_clipboard()
 xsession_scale || :
 xsession_input || :
 xsession_clipboard || :
-unset -f xsession_scale xsession_orbit_optical xsession_product_id xsession_keyboard \
-    xsession_input xsession_clipboard
+unset -f xsession_scale xsession_orbit_optical xsession_product_id xsession_keymap \
+    xsession_keyboard xsession_input xsession_clipboard
