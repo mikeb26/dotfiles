@@ -68,24 +68,31 @@ xsession_product_id()
     awk '/Device Product ID/ { printf "%04x:%04x", $(NF-1), $NF }'
 }
 
-# Add key definitions to the US layout for just one X input device.
+# Add key definitions to the US layout. An empty device ID applies to
+# all keyboards. Keep Ctrl+Alt+F1 through F12 for virtual consoles.
 xsession_keymap()
-{
+(
+    # Give applications Ctrl+Alt with keypad plus and minus instead of
+    # letting Xorg use them to change video modes.
+    shortcuts='
+        replace key <KPAD> { [ KP_Add ] };
+        replace key <KPSU> { [ KP_Subtract ] };'
     setxkbmap -layout us -print |
-        awk -v keys="$2" '
+        awk -v keys="$shortcuts$2" '
             /xkb_symbols/ {
                 gsub(/\+ctrl\(nocaps\)/, "")
                 sub(/};/, keys "\n    };")
             }
             { print }
-        ' | xkbcomp -w 0 -i "$1" - "$DISPLAY"
-}
+        ' | xkbcomp -w 0 ${1:+-i "$1"} - "$DISPLAY"
+)
 
 xsession_keyboard()
 {
     if [ -z "${FOOT_PEDAL_ID:-}" ]; then
         # Caps Lock is another Ctrl.
-        setxkbmap -layout us -option ctrl:nocaps
+        xsession_keymap '' '
+            include "ctrl(nocaps)"'
         return
     fi
 

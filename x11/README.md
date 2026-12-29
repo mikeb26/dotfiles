@@ -3,6 +3,9 @@
 `~/.xsessionrc` sets the desktop scale (see the top README), mouse
 speed and keyboard mappings at X11 login. Caps Lock normally acts as Ctrl.
 
+Ctrl+Alt with keypad plus or minus is available to applications.
+Ctrl+Alt+F1 through Ctrl+Alt+F12 still switch virtual consoles.
+
 On [foot pedal hosts](../bash/README.md#foot-pedal-hosts), left Ctrl and
 Caps Lock do nothing on full keyboards. Right Ctrl still works. The pedal
 also appears as a keyboard, so `~/.xsessionrc` identifies it by USB ID.

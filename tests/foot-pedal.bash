@@ -60,7 +60,9 @@ EOF
 cat >"$work/bin/xkbcomp" <<'EOF'
 #!/bin/sh
 echo "xkbcomp $*" >>"$work/log"
-cat >"$work/map.$4"
+id=all
+if [ "$3" = -i ]; then id=$4; fi
+cat >"$work/map.$id"
 EOF
 cat >"$work/bin/xkbset" <<'EOF'
 #!/bin/sh
@@ -68,6 +70,15 @@ echo "xkbset $*" >>"$work/log"
 EOF
 chmod +x "$work/bin/"*
 for cmd in xrdb xset pgrep; do ln -s /bin/true "$work/bin/$cmd"; done
+
+compile_keymap()
+{
+    /usr/bin/xkbcomp -w 0 -xkb "$1" - >"$work/compiled"
+    # The keypad operators have a single level, even with Ctrl+Alt.
+    grep -Eq 'key <KPAD> .*\[ +KP_Add +\]' "$work/compiled"
+    grep -Eq 'key <KPSU> .*\[ +KP_Subtract +\]' "$work/compiled"
+    [ "$(grep -Ec 'XF86Switch_VT_[0-9]+ \]' "$work/compiled")" = 12 ]
+}
 
 check_keyboard()
 {
@@ -89,11 +100,11 @@ EOF
 
     # When XKB is installed, check what each device actually gets.
     if [ -x /usr/bin/xkbcomp ]; then
-        /usr/bin/xkbcomp -w 0 -xkb "$keys" - >"$work/compiled"
+        compile_keymap "$keys"
         grep -q 'modifier_map Control { <RCTL> }' "$work/compiled"
         if grep -Eq 'modifier_map .*<(LCTL|CAPS)>' "$work/compiled"; then exit 1; fi
 
-        /usr/bin/xkbcomp -w 0 -xkb "$foot" - >"$work/compiled"
+        compile_keymap "$foot"
         sed -n '/key <LCTL> {/,/};/p' "$work/compiled" >"$work/left"
         grep -q 'Control_L' "$work/left"
         grep -q 'SetMods(modifiers=Control' "$work/left"
@@ -117,5 +128,10 @@ for test_host in hammer-deb13-vm.example.test mouse; do
     export FOOT_PEDAL_ID=3553:b001
     . bash/bashrc.d/00-hosts.bash
     sh -ec '. "$HOME/.xsessionrc"'
-    [ "$(cat "$work/log")" = 'setxkbmap -layout us -option ctrl:nocaps' ]
+    [ "$(cat "$work/log")" = 'xkbcomp -w 0 - :test' ]
+    grep -q 'include "ctrl(nocaps)"' "$work/map.all"
+    if [ -x /usr/bin/xkbcomp ]; then
+        compile_keymap "$work/map.all"
+        grep -q 'modifier_map Control { <CAPS> }' "$work/compiled"
+    fi
 done

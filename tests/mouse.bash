@@ -6,6 +6,7 @@ unset FOOT_PEDAL_ID
 xrdb() { :; }
 xset() { :; }
 setxkbmap() { :; }
+xkbcomp() { cat >/dev/null; }
 pgrep() { :; }
 
 xinput()
