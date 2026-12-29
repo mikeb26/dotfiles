@@ -168,6 +168,11 @@ Selecting `claude` or `codex` also installs the shared squash skill
 and builds its hook with Go 1.23 or later. See the
 [shared AI guide](ai/) for setup, usage and recovery.
 
+On a VMware Workstation host, `./install.sh copy vmware` installs the
+[keyboard and display settings](vmware/). Both install modes keep
+`~/.vmware/config` and `~/.vmware/preferences` as local files and
+preserve other settings. Rerun the installer to reapply them.
+
 ## License
 
 MIT; see `LICENSE`. The JetBrowns Mono fonts are under the SIL Open

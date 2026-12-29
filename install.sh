@@ -2,7 +2,7 @@
 # install.sh: install the configs in this repository into your home
 # directory, replacing what is there.
 #
-#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
+#   ./install.sh [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [vmware] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]
 #
 # It asks whether to copy the files or symlink them to this repository,
 # this machine's desktop scale (2x for a 4K-class screen), and which
@@ -33,13 +33,13 @@ mode=
 scale=
 scale_file=$config_home/desktop-scale
 parts=()
-all_parts=(fonts bash claude codex chatgpt emacs git gdb ghostty spotsh htop btop gtk firefox kde lxqt xfwm4 x11 xscreensaver)
+all_parts=(fonts bash claude codex chatgpt emacs git gdb ghostty spotsh htop btop gtk firefox vmware kde lxqt xfwm4 x11 xscreensaver)
 backed_up=0
 placed=0
 
 usage()
 {
-    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
+    echo "Usage: $0 [-n] [copy|link] [1x|2x] [fonts] [bash] [claude] [codex] [chatgpt] [emacs] [git] [gdb] [ghostty] [spotsh] [htop] [btop] [gtk] [firefox] [vmware] [kde] [lxqt] [xfwm4] [x11] [xscreensaver]" >&2
     exit 2
 }
 
@@ -519,6 +519,88 @@ install_firefox()
     [ $found = 1 ] || say "skipped: no Firefox profile yet; start Firefox once, then install again"
 }
 
+# vmware_merge WANTED CURRENT: update the first assignment for each key,
+# remove duplicates and append missing keys in repository order.
+vmware_merge()
+{
+    awk -F '[ \t]*=[ \t]*' '
+        {
+            key = tolower($1)
+            sub(/^[ \t]+/, "", key)
+        }
+        FILENAME == ARGV[1] {
+            if (NF < 2 || key ~ /^#/) next
+            order[++n] = key
+            want[key] = $0
+            next
+        }
+        NF > 1 && key in want {
+            if (seen[key]++) next
+            # Leave correct entries alone regardless of spacing.
+            line = $0
+            sub(/^[ \t]+/, "", line)
+            sub(/[ \t]*=[ \t]*/, " = ", line)
+            match(line, /[ \t]*(#.*)?\r?$/)
+            if (substr(line, 1, RSTART - 1) != want[key])
+                $0 = want[key] substr(line, RSTART)
+        }
+        { print }
+        END {
+            for (i = 1; i <= n; i++)
+                if (!seen[order[i]]) print want[order[i]]
+        }' "$1" "$2"
+}
+
+# vmware_replace FILE OLD NEW: replace the file in one step unless
+# Workstation saved another change while we were preparing the update.
+vmware_replace()
+(
+    local tmp
+    tmp=$(mktemp "$1.XXXXXX") || return
+    trap 'rm -f -- "$tmp"' EXIT
+    printf '%s\n' "$3" >"$tmp" || return
+    chmod --reference="$1" "$tmp" || return
+    if [ "$(<"$1")" != "$2" ]; then
+        say "$1 changed during installation. Run the installer again." >&2
+        return 1
+    fi
+    mv -T -- "$tmp" "$1"
+)
+
+install_vmware_file()
+{
+    local mode=copy dest=$HOME/.vmware/$1 current merged
+    if [ ! -f "$dest" ]; then
+        place "vmware/$1" "$dest"
+        return
+    fi
+
+    current=$(<"$dest")
+    merged=$(vmware_merge "$repo/vmware/$1" "$dest")
+    # Replace links from earlier installs even when the contents match.
+    if [ ! -L "$dest" ] && [ "$merged" = "$current" ]; then
+        return
+    fi
+    say "back up $dest"
+    run mkdir -p -m 700 "$backup/.vmware"
+    run cp -pPT --backup=numbered -- "$dest" "$backup/.vmware/$1"
+    backed_up=1
+    say "update $dest"
+    run vmware_replace "$dest" "$current" "$merged"
+}
+
+install_vmware()
+{
+    echo "vmware:"
+    if [ ~/.vmware -ef "$repo/vmware" ]; then
+        say "cannot install into ~/.vmware because it points to the repository's vmware directory" >&2
+        return 1
+    fi
+    run mkdir -p -m 700 ~/.vmware
+    install_vmware_file config
+    install_vmware_file preferences
+}
+
 install_kde()
 {
     echo "kde:"
@@ -836,7 +918,7 @@ while [ $# -gt 0 ]; do
         -n) dry_run=1 ;;
         copy|link) mode=$1 ;;
         1x|2x) scale=${1%x} ;;
-        fonts|bash|claude|codex|chatgpt|emacs|git|gdb|ghostty|spotsh|htop|btop|gtk|firefox|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
+        fonts|bash|claude|codex|chatgpt|emacs|git|gdb|ghostty|spotsh|htop|btop|gtk|firefox|vmware|kde|lxqt|xfwm4|x11|xscreensaver) parts+=("$1") ;;
         *) usage ;;
     esac
     shift
