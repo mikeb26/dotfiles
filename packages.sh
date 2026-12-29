@@ -71,6 +71,7 @@ papirus-icon-theme  gtk, lxqt, kde: Papirus-Dark icons
 adwaita-icon-theme  gtk, lxqt, x11: the mouse pointer
 firefox             firefox, from the Mozilla APT repository
 lxqt                lxqt
+screengrab          lxqt: Print Screen
 xfwm4               xfwm4
 xfconf              xfwm4: xfconf-query
 x11-xserver-utils   x11: xset, xrdb

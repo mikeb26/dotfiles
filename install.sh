@@ -668,7 +668,8 @@ ini_merge()
 # LXQt keeps full copies of its settings in ~/.config/lxqt. For each
 # file in lxqt/, rebuild it from LXQt's system defaults (/usr/share/lxqt,
 # then /etc/xdg/lxqt) with the changes in lxqt/ applied, the same for
-# copy and link. Any other file there is LXQt's own state and is moved
+# copy and link. Global shortcuts are a complete list, so a new distro
+# shortcut can't claim another key. Other files are LXQt's state, moved
 # out, so LXQt starts it from its defaults.
 install_lxqt()
 {
@@ -679,12 +680,14 @@ install_lxqt()
     for f in "$repo"/lxqt/*.conf; do
         name=${f##*/}
         : >"$tmp/default"
-        for sysfile in "/usr/share/lxqt/$name" "/etc/xdg/lxqt/$name"; do
-            if [ -f "$sysfile" ]; then
-                ini_merge "$tmp/default" "$sysfile" >"$tmp/merged"
-                mv "$tmp/merged" "$tmp/default"
-            fi
-        done
+        if [ "$name" != globalkeyshortcuts.conf ]; then
+            for sysfile in "/usr/share/lxqt/$name" "/etc/xdg/lxqt/$name"; do
+                if [ -f "$sysfile" ]; then
+                    ini_merge "$tmp/default" "$sysfile" >"$tmp/merged"
+                    mv "$tmp/merged" "$tmp/default"
+                fi
+            done
+        fi
         sed -e "s|\$DATA_HOME|$data_home|g" -e "s|\$HOME|$HOME|g" \
             -e "s|\$CURSOR_SIZE|$((24 * scale))|g" "$f" >"$tmp/override"
         if [ "$name" = session.conf ] && ! command -v xfwm4 >/dev/null; then
@@ -698,7 +701,7 @@ install_lxqt()
         name=${f##*/}
         cmp -s "$f" "$dir/$name" && continue
         [ -e "$dir/$name" ] && backup "$dir/$name"
-        say "write $dir/$name: LXQt's defaults with lxqt/$name"
+        say "write $dir/$name from lxqt/$name"
         run mkdir -p "$dir"
         run cp "$f" "$dir/$name"
         changed=1

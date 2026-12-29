@@ -1,7 +1,7 @@
 # lxqt
 
-Each `*.conf` here lists only what differs from LXQt's defaults for the
-file of the same name in `~/.config/lxqt`:
+Except for global shortcuts, each `*.conf` here lists only what differs
+from LXQt's defaults for the file of the same name in `~/.config/lxqt`.
 
 ```
 [Section]
@@ -28,8 +28,11 @@ What is changed:
   an Adwaita pointer.
 - `panel.conf`: the quick launch holds VMware, Emacs and a Ghostty tab;
   no show-desktop, keyboard-layout or leave buttons.
-- `globalkeyshortcuts.conf`: Ctrl+Alt+T opens a Ghostty tab, Ctrl+Alt+L
-  locks the screen.
+- `globalkeyshortcuts.conf` replaces the system shortcut list. Tap left
+  Super (the Windows key) for the application menu. Ctrl+Alt+T opens a
+  Ghostty tab, Ctrl+Alt+L locks the screen and Print Screen takes a
+  screenshot. The dedicated brightness, display, volume, mute and eject
+  keys keep their usual actions.
 - `lxqt-powermanagement.conf`: no battery or lid handling; idle
   handling on.
 - `filedialog.conf`: detailed view, thumbnails, folders first.
@@ -37,6 +40,13 @@ What is changed:
   panel theme, Papirus-Dark icons, an Ayu palette with ice-blue
   selection, and JetBrowns Mono 12. Debian already uses the Fusion
   style, which follows the palette.
+
+The panel and runner register shortcuts at login. To turn one off, keep
+its `path` and set `Enabled=false`, or LXQt will restore its default.
+Run `lxqt-config-globalkeyshortcuts` to see the list. The window manager
+has its own bindings, including Ctrl+F1 through Ctrl+F12 and Ctrl+Alt+D
+in xfwm4. LXQt grabs left Super, so use right Super for window manager
+shortcuts that need it as a modifier.
 
 To compare a file with what is installed, merge it the same way
 `install.sh` does with `./install.sh -n lxqt`; it reports each file it
