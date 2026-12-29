@@ -1,0 +1,6 @@
+mks.gl.allowBlacklistedDrivers = "TRUE"
+pref.remoteMKSHardwareAccel = "TRUE"
+pref.autoFit = "TRUE"
+mks.enableVulkanRenderer = "TRUE"
+mks.enableGLRenderer = "FALSE"
+mks.vk.allowUnsupportedDevices = "TRUE"

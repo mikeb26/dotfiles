@@ -18,6 +18,7 @@ htop/    htop: thread rows hidden, more meters, a Tree tab
 btop/    btop, the graphing monitor: Ghostty's colors, 1 s refresh
 gtk/     GTK look and settings that differ from the defaults
 firefox/ user.js: fonts and dark style for web pages
+vmware/  Workstation keyboard, graphics and auto-fit settings
 kde/     kdeglobals: the same look for KDE programs
 lxqt/    LXQt settings that differ from Debian's defaults
 xfwm4/   xfwm4 window manager settings that differ from the defaults
