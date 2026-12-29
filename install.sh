@@ -807,15 +807,8 @@ install_xfwm4()
         props+=("$prop"); type[$prop]=$t; want[$prop]=$value
     done <"$repo/xfwm4/settings"
 
-    for prop in $(xfconf-query -c xfwm4 -l 2>/dev/null); do
-        [ -n "${want[$prop]+set}" ] && continue
-        # A property from the system channel file can't be removed; it
-        # is already the default unless the user changed it.
-        [ "$(xfconf-query -c xfwm4 -p "$prop")" = \
-          "$(xfconf_system_value xfwm4 "$prop")" ] && continue
-        say "reset $prop (was $(xfconf-query -c xfwm4 -p "$prop"))"
-        run xfconf-query -c xfwm4 -p "$prop" -r
-    done
+    # Apply the theme before clearing unlisted properties. Reloading it
+    # after those resets can crash a running xfwm4 4.20.
     for prop in "${props[@]}"; do
         if current=$(xfconf-query -c xfwm4 -p "$prop" 2>/dev/null); then
             [ "$current" = "${want[$prop]}" ] && continue
@@ -825,6 +818,16 @@ install_xfwm4()
             say "set $prop ${want[$prop]}"
             run xfconf-query -c xfwm4 -p "$prop" -n -t "${type[$prop]}" -s "${want[$prop]}"
         fi
+    done
+
+    for prop in $(xfconf-query -c xfwm4 -l 2>/dev/null); do
+        [ -n "${want[$prop]+set}" ] && continue
+        # A property from the system channel file can't be removed; it
+        # is already the default unless the user changed it.
+        [ "$(xfconf-query -c xfwm4 -p "$prop")" = \
+          "$(xfconf_system_value xfwm4 "$prop")" ] && continue
+        say "reset $prop (was $(xfconf-query -c xfwm4 -p "$prop"))"
+        run xfconf-query -c xfwm4 -p "$prop" -r
     done
 
     if xfconf-query -c xfce4-keyboard-shortcuts -l 2>/dev/null | grep -q '^/xfwm4/custom/'; then
