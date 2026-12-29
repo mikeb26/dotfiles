@@ -32,7 +32,8 @@ What is changed:
   missed notifications and its tray icon.
 - `panel.conf` puts VMware, Emacs and a Ghostty tab in quick launch.
   It omits the show-desktop, keyboard-layout, removable media and
-  leave buttons.
+  leave buttons. The clock shows the date and time on one line,
+  e.g. `Tue Dec 29 5:05pm`.
 - `globalkeyshortcuts.conf` replaces the system shortcut list. Tap left
   Super (the Windows key) for the application menu. Ctrl+Alt+T opens a
   Ghostty tab, Ctrl+Alt+L locks the screen and Print Screen takes a
