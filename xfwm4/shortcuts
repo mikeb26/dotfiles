@@ -1,0 +1,7 @@
+# Complete xfwm4 shortcut list in the xfce4-keyboard-shortcuts channel.
+# Without override, xfwm4 copies the system shortcuts back at startup.
+/xfwm4/custom/override bool true
+
+/xfwm4/custom/<Alt>Tab string cycle_windows_key
+/xfwm4/custom/<Primary><Alt>Left string left_workspace_key
+/xfwm4/custom/<Primary><Alt>Right string right_workspace_key

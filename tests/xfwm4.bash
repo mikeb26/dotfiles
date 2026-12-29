@@ -21,6 +21,7 @@ ulimit -c 0
 trap 'kill $(jobs -pr) 2>/dev/null || :' EXIT
 /usr/lib/*/xfce4/xfconf/xfconfd &
 gdbus wait --session --timeout 5 org.xfce.Xfconf
+shortcuts() { xfconf-query -c xfce4-keyboard-shortcuts "$@"; }
 start_wm()
 {
     xfwm4 --sm-client-disable --compositor=off >"$HOME/wm.log" 2>&1 &
@@ -35,11 +36,37 @@ start_wm()
 
 # When Xvfb is available, start with the live window manager's defaults.
 if [ -n "${DISPLAY:-}" ]; then start_wm; fi
+shortcuts -p '/commands/custom/<Alt>F2' -n -t string -s keep
+shortcuts -p /xfwm4/default -lv >"$HOME/defaults"
+shortcuts -p '/xfwm4/custom/<Super>z' -n -t string -s close_window_key
+shortcuts -p '/xfwm4/custom/<Alt>Tab' -n -t string -s hide_window_key
+shortcuts -lv >"$HOME/before"
+./install.sh -n copy 1x xfwm4 >"$HOME/preview"
+grep -q 'xfwm4/shortcuts' "$HOME/preview"
+shortcuts -lv | diff -u "$HOME/before" -
+
+check_shortcuts()
+{
+    shortcuts -p /xfwm4/custom -lv | awk '{print $1, $2}' | LC_ALL=C sort >"$HOME/actual"
+    diff -u - "$HOME/actual" <<'KEYS'
+/xfwm4/custom/<Alt>Tab cycle_windows_key
+/xfwm4/custom/<Primary><Alt>Left left_workspace_key
+/xfwm4/custom/<Primary><Alt>Right right_workspace_key
+/xfwm4/custom/override true
+KEYS
+    [ "$(shortcuts -p '/commands/custom/<Alt>F2')" = keep ]
+    shortcuts -p /xfwm4/default -lv | diff -u "$HOME/defaults" -
+    [ "$(xfconf-query -c xfwm4 -p /general/cycle_workspaces)" = true ]
+}
+
 ./install.sh copy 1x xfwm4 >/dev/null
-[ "$(xfconf-query -c xfwm4 -p /general/cycle_workspaces)" = true ]
+check_shortcuts
 [ "$(./install.sh link 1x xfwm4)" = 'xfwm4:' ]
 if [ -n "${DISPLAY:-}" ]; then
+    # A missing or mistyped override lets xfwm4 restore the full list.
     kill "$wm"
     wait "$wm" || :
+    start_wm
+    check_shortcuts
 fi
 SESSION

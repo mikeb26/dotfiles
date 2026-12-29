@@ -769,10 +769,26 @@ xfwm4_theme()
         -e '/_text_shadow_color=/d' "$base/themerc" >"$dir/themerc"
 }
 
-# xfwm4 keeps its settings in the xfconf channel xfwm4. Remove every
-# property not listed in xfwm4/settings, so xfwm4 uses its default for
-# it, and set the listed ones. Keyboard shortcuts go back to xfwm4's
-# defaults. Only properties that change are reported.
+# Replace only xfwm4's shortcuts. Clear the old list before assigning
+# keys so a running xfwm4 also releases any old action on a reused key.
+xfwm4_shortcuts()
+{
+    local channel=xfce4-keyboard-shortcuts file=$repo/xfwm4/shortcuts
+    local current want prop type value
+    # Compare property names and values without xfconf-query's padding.
+    current=$(xfconf-query -c "$channel" -p /xfwm4/custom -l -v |
+        sed -E 's/[[:blank:]]+/ /' | sort)
+    want=$(awk 'NF && $1 !~ /^#/ {print $1, $3}' "$file" | sort)
+    [ "$current" = "$want" ] && return
+
+    say "set xfwm4 keyboard shortcuts from xfwm4/shortcuts"
+    run xfconf-query -c "$channel" -p /xfwm4/custom -r -R
+    while read -r prop type value; do
+        case $prop in ''|'#'*) continue ;; esac
+        run xfconf-query -c "$channel" -p "$prop" -n -t "$type" -s "$value"
+    done <"$file"
+}
+
 install_xfwm4()
 {
     echo "xfwm4:"
@@ -830,10 +846,7 @@ install_xfwm4()
         run xfconf-query -c xfwm4 -p "$prop" -r
     done
 
-    if xfconf-query -c xfce4-keyboard-shortcuts -l 2>/dev/null | grep -q '^/xfwm4/custom/'; then
-        say "reset xfwm4 keyboard shortcuts to xfwm4's defaults"
-        run xfconf-query -c xfce4-keyboard-shortcuts -p /xfwm4/custom -r -R
-    fi
+    xfwm4_shortcuts
 }
 
 install_x11()
