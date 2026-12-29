@@ -38,6 +38,10 @@ On startup, unused frames show `*scratch*`. If Emacs is already running,
 the current frame to the front. Existing window splits stay in place.
 If you closed a frame, Emacs uses the remaining frame for the first file.
 
+In the [LXQt side-by-side layout](../lxqt/#emacs-and-ghostty-side-by-side)
+the right frame is hidden. Files opened from Ghostty use the left frame
+and leave the hidden frame alone until Ctrl+Alt+Shift+G brings it back.
+
 ## Install
 
 `./install.sh` at the top of the repository does this, by copying or

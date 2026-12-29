@@ -15,12 +15,12 @@ key=value     set key
 replaced when installing, and so is `$CURSOR_SIZE`: 24, or 48 at 2x.
 
 `./install.sh lxqt` does not start from whatever is in `~/.config/lxqt`.
-For each file it builds Debian's default, `/usr/share/lxqt/NAME` merged
-with `/etc/xdg/lxqt/NAME`, applies the changes listed here, and writes
-the result. Every other file in `~/.config/lxqt`, such as remembered
-window sizes, moves to the backup directory. Log out and back in
-afterwards. When xfwm4 is not installed, the `window_manager=` line is
-skipped so LXQt keeps its own choice.
+For files other than global shortcuts it builds Debian's default from
+`/usr/share/lxqt/NAME` and `/etc/xdg/lxqt/NAME`, applies the changes
+listed here, and writes the result. Every other file in `~/.config/lxqt`,
+such as remembered window sizes, moves to the backup directory. Log out
+and back in afterwards. When xfwm4 is not installed, the `window_manager=`
+line is skipped so LXQt keeps its own choice.
 
 What is changed:
 
@@ -32,7 +32,8 @@ What is changed:
   Super (the Windows key) for the application menu. Ctrl+Alt+T opens a
   Ghostty tab, Ctrl+Alt+L locks the screen and Print Screen takes a
   screenshot. The dedicated brightness, display, volume, mute and eject
-  keys keep their usual actions.
+  keys keep their usual actions. Ctrl+Alt+G and Ctrl+Alt+Shift+G control
+  the layout below.
 - `lxqt-powermanagement.conf`: no battery or lid handling; idle
   handling on.
 - `filedialog.conf`: detailed view, thumbnails, folders first.
@@ -51,3 +52,21 @@ shortcuts that need it as a modifier.
 To compare a file with what is installed, merge it the same way
 `install.sh` does with `./install.sh -n lxqt`; it reports each file it
 would rewrite.
+
+## Emacs and Ghostty side by side
+
+Press **Ctrl+Alt+G** to put Emacs on the left and Ghostty on the right.
+This starts either application if needed, reuses the frontmost Ghostty
+window and gives it keyboard focus. If the pointer is outside Ghostty's
+half, it moves there too. Pressing the shortcut again returns to the
+same terminal.
+
+Press **Ctrl+Alt+Shift+G** to maximize Ghostty and bring back the right
+Emacs frame with its buffers and splits. The application you were using
+stays in front. With focus following the mouse, point left before
+restoring to see both Emacs frames, or right to see the terminal.
+
+`./install.sh lxqt emacs ghostty` installs the helper as
+`~/.local/bin/emacs-ghostty` and the matching application settings.
+It uses `wmctrl` and `xprop` on X11. Start a fresh desktop session and
+Emacs after installing.

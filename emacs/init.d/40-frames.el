@@ -52,6 +52,45 @@ wide, window decorations included."
         (mbrown-place-frame left x y half)
         (mbrown-place-frame right (+ x half) y (- w half))))))
 
+;; Keep the actual frame, including its splits and point in each buffer.
+;; An invisible frame still counts toward the limit, but must not receive
+;; files from emacsclient while Ghostty occupies its half of the screen.
+(defvar mbrown-ghostty-hidden-frame nil)
+
+(defun mbrown-available-frames ()
+  (remq mbrown-ghostty-hidden-frame (mbrown-frames)))
+
+(defun mbrown-ghostty-split ()
+  "Show the left frame and return Ghostty's rectangle in X pixels."
+  (pcase-let* ((`(,left ,right) (mbrown-available-frames))
+               (`(,x ,y ,w ,h) (frame-monitor-workarea left))
+               (half (/ w 2))
+               (middle (+ x half)))
+    (select-frame left)
+    (raise-frame left)
+    (mbrown-place-frame left x y half)
+    (when right
+      (make-frame-invisible right)
+      (setq mbrown-ghostty-hidden-frame right))
+    ;; xfwm4 follows the mouse. Leave the pointer alone if it is already
+    ;; on the terminal side, especially when Ghostty has several panes.
+    (pcase-let ((`(,px . ,py) (mouse-absolute-pixel-position)))
+      (unless (and (<= middle px) (< px (+ x w)) (<= y py) (< py (+ y h)))
+        (set-mouse-absolute-pixel-position
+         (+ middle (/ (- w half) 2)) (+ y (/ h 2)))))
+    (list middle y (- w half) h)))
+
+(defun mbrown-ghostty-restore ()
+  "Bring back the same right frame, if the split hid one."
+  (when (frame-live-p mbrown-ghostty-hidden-frame)
+    (let ((left (car (mbrown-available-frames)))
+          (right mbrown-ghostty-hidden-frame))
+      (make-frame-visible right)
+      (setq mbrown-ghostty-hidden-frame nil)
+      (mbrown-tile-frames (list left right))
+      (raise-frame right)
+      (raise-frame left))))
+
 (defun mbrown-show-buffers (frames buffers)
   "Show one buffer per frame, leaving existing splits and unused frames alone."
   (select-frame-set-input-focus (car frames))
@@ -66,6 +105,7 @@ wide, window decorations included."
   (let ((default-directory command-line-default-directory))
     (seq-keep #'get-file-buffer (cdr command-line-args))))
 
+(defvar mbrown-frames-ready nil)
 (defun mbrown-startup-frames ()
   "In a graphical session, start with two side-by-side frames."
   (when (and (display-graphic-p) (= (length (mbrown-frames)) 1))
@@ -76,7 +116,9 @@ wide, window decorations included."
                             (get-scratch-buffer-create))))
       (let ((frames (list (selected-frame) (make-frame))))
         (mbrown-tile-frames frames)
-        (mbrown-show-buffers frames buffers)))))
+        (mbrown-show-buffers frames buffers))))
+  ;; The server can accept requests before window-setup-hook runs.
+  (setq mbrown-frames-ready t))
 
 ;; Let the `emacs' shell function (see emacs.bash) open files in this
 ;; Emacs. Only a graphical Emacs runs the server, so `emacs -nw' and
@@ -96,7 +138,7 @@ wide, window decorations included."
   (let ((buffers (funcall visit files client nowait)))
     (setq mbrown-server-buffers (unless nowait buffers))
     (when (and nowait buffers (display-graphic-p) (not (process-get client 'frame)))
-      (mbrown-show-buffers (mbrown-frames) buffers))
+      (mbrown-show-buffers (mbrown-available-frames) buffers))
     buffers))
 (advice-add 'server-visit-files :around #'mbrown-server-visit-files)
 

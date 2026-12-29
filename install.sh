@@ -674,6 +674,7 @@ ini_merge()
 install_lxqt()
 {
     echo "lxqt:"
+    place lxqt/emacs-ghostty ~/.local/bin/emacs-ghostty
     local dir=$config_home/lxqt tmp f name sysfile changed=0
     tmp=$(mktemp -d)
 

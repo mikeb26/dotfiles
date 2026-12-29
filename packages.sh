@@ -63,7 +63,7 @@ gnupg               git: signed commits
 less                git: pager
 tkcvs               git: tkdiff
 gdb                 gdb
-wmctrl              git: tkdiff opens maximized
+wmctrl              git and lxqt: maximize tkdiff and place Ghostty beside Emacs
 fontconfig          fonts: JetBrowns Mono as the default font
 libglib2.0-bin      gtk: gsettings
 gnome-themes-extra  gtk: Adwaita-dark for GTK 2 and 3
@@ -75,6 +75,7 @@ screengrab          lxqt: Print Screen
 xfwm4               xfwm4
 xfconf              xfwm4: xfconf-query
 x11-xserver-utils   x11: xset, xrdb
+x11-utils           lxqt: xprop for the Emacs and Ghostty layout
 x11-xkb-utils       x11: setxkbmap, xkbcomp
 xinput              x11: trackball and keyboard settings
 autocutsel          x11: one clipboard

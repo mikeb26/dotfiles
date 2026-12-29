@@ -15,9 +15,10 @@ if ! env -i HOME="$work" PATH="$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$work" \
     DBUS_SYSTEM_BUS_ADDRESS="unix:path=$work/no-system-bus" \
     XDG_CURRENT_DESKTOP=LXQt XDG_SESSION_TYPE=x11 XDG_MENU_PREFIX=lxqt- \
     XDG_CONFIG_DIRS=/etc:/etc/xdg:/usr/share \
-    xvfb-run -a dbus-run-session --config-file="$work/bus.conf" -- \
+    xvfb-run -a -s '-screen 0 1281x900x24' dbus-run-session --config-file="$work/bus.conf" -- \
     bash -euo pipefail 2>"$work/log" <<'SESSION'
 ./install.sh copy 1x lxqt >/dev/null
+[ -x "$HOME/.local/bin/emacs-ghostty" ]
 trap 'kill $(jobs -pr) 2>/dev/null || :' EXIT
 lxqt-globalkeysd &
 gdbus wait --session --timeout 5 org.lxqt.global_key_shortcuts
@@ -26,10 +27,12 @@ lxqt-runner &
 
 # Query the daemon after the panel has registered its shortcuts. Missing
 # disabled entries let the panel silently restore the corresponding keys.
-cat >"$HOME/expected" <<'KEYS'
+cat >"$HOME/expected" <<KEYS
+Control+Alt+G $HOME/.local/bin/emacs-ghostty split
 Control+Alt+L xdg-screensaver lock
 Control+Alt+T ghostty +new-tab --gtk-single-instance=true
 Print screengrab -f
+Shift+Control+Alt+G $HOME/.local/bin/emacs-ghostty restore
 Super_L /panel/mainmenu/show_hide
 XF86AudioLowerVolume /panel/volume/down
 XF86AudioMute /panel/volume/mute
@@ -48,6 +51,59 @@ for _ in {1..100}; do
     sleep .1
 done
 diff -u "$HOME/expected" "$HOME/actual"
+
+# Exercise the installed commands with a real window manager and terminal
+# when available. Load only Emacs's frame setup, with a private server.
+for cmd in xfwm4 ghostty emacs emacsclient xprop wmctrl; do
+    if ! command -v "$cmd" >/dev/null; then
+        echo "Skipping layout test without $cmd."
+        exit 0
+    fi
+done
+/usr/lib/*/xfce4/xfconf/xfconfd &
+gdbus wait --session --timeout 5 org.xfce.Xfconf
+./install.sh copy 1x xfwm4 emacs ghostty >/dev/null
+mkdir -p "$HOME/.local/share/fonts"
+ln -s "$PWD/fonts/JetBrownsMono" "$HOME/.local/share/fonts/"
+cd "$HOME"
+echo '(load (expand-file-name "init.d/40-frames.el" user-emacs-directory))' >.emacs.d/init.el
+export EMACS_SOCKET_NAME=$HOME/emacs/server LIBGL_ALWAYS_SOFTWARE=1
+xfwm4 --compositor=off &
+for _ in {1..100}; do
+    if wmctrl -d | grep -q 'WA:'; then break; fi
+    sleep .05
+done
+
+layout=$HOME/.local/bin/emacs-ghostty
+"$layout" restore
+"$layout" split
+terminal=$(wmctrl -lx | awk '$3 == "ghostty.com.mitchellh.ghostty" {print $1}')
+height=$(wmctrl -d | awk '$2 == "*" {split($9, size, "x"); print size[2]}')
+check_layout()
+{
+    local n=$1 x=$2 width=$3 actual
+    for _ in {1..100}; do
+        actual=$(wmctrl -lxG | awk -v id="$terminal" '
+            $7 == "emacs.Emacs" {n++}
+            $7 == "ghostty.com.mitchellh.ghostty" {g++}
+            $1 == id {x=$3; y=$4; w=$5; h=$6}
+            END {print n, g, x, y, w, h}')
+        if [ "$actual" = "$n 1 $x 0 $width $height" ] &&
+            xprop -id "$terminal" _NET_WM_STATE | grep -qw _NET_WM_STATE_FOCUSED; then
+            return
+        fi
+        sleep .05
+    done
+    wmctrl -lxG >&2
+    return 1
+}
+# With an odd width, the right half gets the extra pixel.
+check_layout 1 640 641
+"$layout" split
+check_layout 1 640 641
+"$layout" restore
+check_layout 2 0 1281
+emacsclient -e '(kill-emacs 0)'
 SESSION
 then
     cat "$work/log" >&2

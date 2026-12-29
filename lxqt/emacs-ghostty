@@ -1,0 +1,90 @@
+#!/bin/bash
+# LXQt shortcuts for the X11 desktop. See emacs/init.d/40-frames.el.
+set -euo pipefail
+
+case ${1:-} in
+    split|restore) ;;
+    *) echo "Usage: emacs-ghostty split|restore" >&2; exit 2 ;;
+esac
+
+# Ignore key repeat while the applications are starting. Neither application
+# should inherit the lock.
+exec 9<"$0"
+flock -n 9 || exit 0
+
+# wmctrl -S lists windows from bottom to top. Prefer the window we split
+# even if another Ghostty window has since come to the front. The marker
+# disappears with the window.
+marker=_EMACS_GHOSTTY_SPLIT
+ghostty_class=ghostty.com.mitchellh.ghostty
+window_ids()
+{
+    # xfwm4 can have no client list yet while the first windows open.
+    { wmctrl -lxS 2>/dev/null || :; } |
+        awk -v class="$1" 'tolower($3) == class {print $1}'
+}
+
+client()
+{
+    emacsclient -a false -w 3 -e "$1"
+}
+
+window=
+marked=
+for id in $(window_ids "$ghostty_class"); do
+    window=$id
+    if xprop -id "$id" "$marker" | grep -q '= 1$'; then
+        marked=$id
+        break
+    fi
+done
+
+restore()
+{
+    local focused=
+    if [ -n "$marked" ]; then
+        if xprop -id "$marked" _NET_WM_STATE | grep -qw _NET_WM_STATE_FOCUSED; then
+            focused=$marked
+        fi
+        wmctrl -ir "$marked" -b add,maximized_vert,maximized_horz || :
+        xprop -id "$marked" -remove "$marker" || :
+    fi
+    # Restore Emacs even if the terminal has been closed, and vice versa.
+    client '(mbrown-ghostty-restore)' >/dev/null 2>&1 || :
+    if [ -n "$focused" ]; then
+        wmctrl -ia "$focused"
+    fi
+}
+
+if [ "$1" = restore ]; then
+    restore
+    exit
+fi
+
+if [ -z "$window" ]; then
+    ghostty 9>&- &
+fi
+# A graphical Emacs may already be starting up or busy with another client.
+if [ -z "$(window_ids emacs.emacs)" ] && ! client t >/dev/null 2>&1; then
+    emacs 9>&- &
+fi
+
+# Wait for the window manager and Emacs's two-frame startup, in either order.
+while [ -z "$window" ] || ! client '(bound-and-true-p mbrown-frames-ready)' 2>/dev/null | grep -qx t; do
+    if (( SECONDS >= 20 )); then
+        echo "Timed out waiting for Emacs and Ghostty" >&2
+        exit 1
+    fi
+    sleep .05
+    if [ -z "$window" ]; then window=$(window_ids "$ghostty_class" | tail -1); fi
+done
+
+xprop -id "$window" -f "$marker" 32c -set "$marker" 1
+marked=$window
+trap restore ERR
+rectangle=$(client '(mbrown-ghostty-split)')
+# emacsclient prints the work area as a Lisp list (X Y WIDTH HEIGHT).
+read -r x y width height <<<"${rectangle:1:-1}"
+wmctrl -ir "$window" -b remove,maximized_vert,maximized_horz
+wmctrl -ir "$window" -e "0,$x,$y,$width,$height"
+wmctrl -iR "$window"

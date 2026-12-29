@@ -79,7 +79,22 @@ check_frames '(t ("other file") ("go.mod" "go.mod"))'
 emacs README.md main.go extra
 check_frames '(t ("README.md") ("main.go" "go.mod"))'
 emacsclient -e '(and (get-buffer "extra") (get-buffer "*Buffer List*") t)' | grep -qx t
+
+# Split twice, starting on the right. Opening more files in the meantime
+# must leave the hidden frame and both of its windows intact.
+emacsclient -e '(progn (other-frame 1) (setq saved-right (selected-frame)) t)' | grep -qx t
+emacsclient -e '(mbrown-ghostty-split)' '(mbrown-ghostty-split)' >/dev/null
+emacs "other file" extra
+emacsclient -e '(and (not (frame-visible-p saved-right))
+                     (= (length (frame-list)) 2)
+                     (equal (buffer-name (window-buffer (selected-window))) "other file"))' |
+    grep -qx t
+emacsclient -e '(mbrown-ghostty-restore)' '(mbrown-ghostty-restore)' >/dev/null
+emacsclient -e '(frame-visible-p saved-right)' | grep -qx t
+check_frames '(t ("other file") ("main.go" "go.mod"))'
+
 emacsclient -e '(delete-frame)' >/dev/null
+emacsclient -e '(mbrown-ghostty-split)' '(mbrown-ghostty-restore)' >/dev/null
 emacs main.go README.md
 check_frames '(t ("main.go" "go.mod"))'
 stop_emacs
