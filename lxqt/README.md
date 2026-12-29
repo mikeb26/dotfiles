@@ -28,6 +28,8 @@ What is changed:
   an Adwaita pointer.
 - `lxqt-qlipper-autostart.desktop` overrides Debian's entry in
   `/etc/xdg/autostart` so Qlipper stays off at login.
+- `notifications.conf` keeps pop-ups but turns off the history of
+  missed notifications and its tray icon.
 - `panel.conf`: the quick launch holds VMware, Emacs and a Ghostty tab;
   no show-desktop, keyboard-layout or leave buttons.
 - `globalkeyshortcuts.conf` replaces the system shortcut list. Tap left

@@ -20,6 +20,7 @@ if ! env -i HOME="$work" PATH="$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$work" \
 ./install.sh copy 1x lxqt >/dev/null
 [ -x "$HOME/.local/bin/emacs-ghostty" ]
 grep -Fxq 'Hidden=true' "$HOME/.config/autostart/lxqt-qlipper-autostart.desktop"
+grep -Fxq 'unattendedMaxNum=0' "$HOME/.config/lxqt/notifications.conf"
 trap 'kill $(jobs -pr) 2>/dev/null || :' EXIT
 lxqt-globalkeysd &
 gdbus wait --session --timeout 5 org.lxqt.global_key_shortcuts
