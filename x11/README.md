@@ -24,6 +24,10 @@ more travel on fast rolls. To tune just the fast rolls, change
 `boost=0.25` in `xsession_orbit_optical`. Older drivers keep the usual
 speed setting.
 
+On the Holtek mouse (`HID 04d9:a101`), the four buttons from left to
+right are left click, middle click, right click and disabled. Rolling
+the wheel scrolls as usual. Pressing it does nothing.
+
 Middle-click pastes the current selection (`PRIMARY`) in applications
 that support it. At login, `~/.xsessionrc` starts `autocutsel` (from
 `packages.sh`) to keep that text in sync with the clipboard (`CLIPBOARD`).

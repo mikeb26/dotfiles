@@ -79,6 +79,9 @@ Elsewhere, `codex` opens the command center (`codex agents`).
 If you supply arguments, `codex` passes them through unchanged. The
 first Tab loads `codex completion bash`.
 
+Run `xmouse` (or `xi`) after reconnecting a mouse or trackball. The
+[X11 settings](../x11/README.md) define button mappings and pointer speed.
+
 ## Foot pedal hosts
 
 `foot_pedal_hosts` in [00-hosts.bash](bashrc.d/00-hosts.bash) lists each

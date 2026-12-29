@@ -117,11 +117,17 @@ xsession_input()
             *Logitech*|*Kensington*) speed=1; middle=yes ;;
         esac
 
-        # Left + right is middle on both two-button Orbits (Scroll Ring
-        # and Optical). Match USB IDs even if X just calls one "USB Orbit".
+        # Match USB IDs even if X just calls a trackball "USB Orbit".
         usb_id=$(printf '%s\n' "$props" | xsession_product_id)
         case "$usb_id" in
+            # Left + right is middle on the Scroll Ring and Optical.
             047d:2048|047d:1022) middle=yes ;;
+            04d9:a101)
+                # The Holtek buttons report 1, 3, 8, 9 from left to right.
+                # Map them to left, middle, right and disabled.
+                # Disable the wheel press (2) and keep scrolling (4-7).
+                xinput set-button-map "$id" 1 0 2 4 5 6 7 3 0
+                ;;
         esac
 
         # Some devices have no switch for emulation or acceleration.
