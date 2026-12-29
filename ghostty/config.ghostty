@@ -47,3 +47,53 @@ palette = 4=#96cafe
 palette = 12=#b5dcff
 
 gtk-custom-css = ~/.config/ghostty/tab-style.css
+
+# Leave these keys to terminal programs. Ctrl+Shift+P opens the command
+# palette, and Ctrl+Shift+, still reloads the config.
+keybind = ctrl+,=unbind
+keybind = ctrl+shift+i=unbind
+
+# Font size (+ and = both increase it)
+keybind = ctrl++=unbind
+keybind = ctrl+==unbind
+keybind = ctrl+-=unbind
+keybind = ctrl+0=unbind
+
+# Windows and tabs. LXQt opens a tab with Ctrl+Alt+T. Keep Alt+F4,
+# Ctrl+Tab and Ctrl+Shift+Tab.
+keybind = ctrl+shift+t=unbind
+keybind = ctrl+shift+n=unbind
+keybind = ctrl+shift+w=unbind
+keybind = ctrl+shift+q=unbind
+keybind = ctrl+enter=unbind
+keybind = ctrl+shift+arrow_left=unbind
+keybind = ctrl+shift+arrow_right=unbind
+keybind = ctrl+page_up=unbind
+keybind = ctrl+page_down=unbind
+keybind = ctrl+shift+page_up=unbind
+keybind = ctrl+shift+page_down=unbind
+
+# Ghostty binds both the character and the physical key for tabs 1-8.
+# Alt+9 goes to the last tab and has only the character binding.
+keybind = alt+1=unbind
+keybind = alt+digit_1=unbind
+keybind = alt+2=unbind
+keybind = alt+digit_2=unbind
+keybind = alt+3=unbind
+keybind = alt+digit_3=unbind
+keybind = alt+4=unbind
+keybind = alt+digit_4=unbind
+keybind = alt+5=unbind
+keybind = alt+digit_5=unbind
+keybind = alt+6=unbind
+keybind = alt+digit_6=unbind
+keybind = alt+7=unbind
+keybind = alt+digit_7=unbind
+keybind = alt+8=unbind
+keybind = alt+digit_8=unbind
+keybind = alt+9=unbind
+
+# Screen exports
+keybind = ctrl+shift+j=unbind
+keybind = super+ctrl+shift+j=unbind
+keybind = ctrl+alt+shift+j=unbind
