@@ -1,0 +1,72 @@
+#!/bin/bash
+# Run from the repository root. Use Xvfb on a headless machine.
+set -euo pipefail
+if [ -z "${DISPLAY:-}" ]; then
+    if command -v xvfb-run >/dev/null; then
+        exec xvfb-run -a bash "$0"
+    fi
+    echo "Skipping graphical Emacs tests without a display or xvfb-run." >&2
+    exit 0
+fi
+
+work=$(mktemp -d)
+pid=
+trap 'if [ -n "$pid" ]; then kill "$pid" || true; fi; rm -rf -- "$work"' EXIT
+export HOME=$work XDG_RUNTIME_DIR=$work EMACS_SOCKET_NAME=$work/emacs/server
+export WAYLAND_DISPLAY=
+. emacs/emacs.bash
+frames=$PWD/emacs/init.d/40-frames.el
+cd "$work"
+touch main.go go.mod README.md "other file" extra
+
+# Only load the frame settings. Use a private server, even with Emacs running.
+start_emacs()
+{
+    command emacs -Q -l "$frames" "$@" &
+    pid=$!
+    for i in {1..100}; do
+        if [ -S "$EMACS_SOCKET_NAME" ] &&
+            emacsclient -e '(= (length (frame-list)) 2)' | grep -qx t; then
+            return
+        fi
+        sleep .05
+    done
+    echo "Emacs did not start" >&2
+    exit 1
+}
+
+stop_emacs()
+{
+    emacsclient -e '(kill-emacs 0)'
+    wait "$pid"
+    pid=
+}
+
+# Check the frame positions and all visible windows independently of the config.
+check_frames()
+{
+    local actual
+    actual=$(emacsclient -e '
+      (let ((frames (sort (frame-list) :key (lambda (f) (car (frame-position f))))))
+        (cons (eq (car frames) (selected-frame))
+              (mapcar (lambda (f)
+                        (mapcar (lambda (w) (buffer-name (window-buffer w)))
+                                (window-list f)))
+                      frames)))')
+    diff -u <(echo "$1") <(echo "$actual")
+}
+
+start_emacs
+check_frames '(t ("*scratch*") ("*scratch*"))'
+stop_emacs
+start_emacs main.go
+check_frames '(t ("main.go") ("*scratch*"))'
+stop_emacs
+start_emacs main.go go.mod
+check_frames '(t ("main.go") ("go.mod"))'
+emacsclient -e '(not (get-buffer "*Buffer List*"))' | grep -qx t
+stop_emacs
+start_emacs main.go go.mod README.md
+check_frames '(t ("main.go") ("go.mod"))'
+emacsclient -e '(and (get-buffer "README.md") (kill-buffer "*Buffer List*"))' | grep -qx t
+stop_emacs

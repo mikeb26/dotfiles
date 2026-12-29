@@ -26,6 +26,15 @@ Each init.d file loads on its own, so an error in one shows up in
 `*Warnings*` and the rest still load. Add a file by giving it a number
 for where it should load; no change to init.el is needed.
 
+## Opening files from the shell
+
+`emacs main.go go.mod README.md` shows `main.go` on the left with focus
+and `go.mod` on the right. Use `C-x b` to switch to `README.md`, any
+other files you passed, or `*Buffer List*`. Emacs builds that list when
+you pass three or more files.
+
+On startup, unused frames show `*scratch*`.
+
 ## Install
 
 `./install.sh` at the top of the repository does this, by copying or

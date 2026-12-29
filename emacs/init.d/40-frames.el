@@ -40,35 +40,51 @@ wide, window decorations included."
     (set-frame-width frame (- outer-width extra) nil t)
     (set-frame-position frame x y)))
 
-(defun mbrown-tile-frames ()
+(defun mbrown-tile-frames (&optional frames)
   "Put the two frames side by side, filling the monitor's work area
 (the screen minus the taskbar)."
   (interactive)
-  (let ((frames (seq-filter (lambda (f) (not (frame-parameter f 'parent-frame)))
-                            (frame-list))))
+  (let ((frames (or frames (mbrown-frames))))
     (when (= (length frames) 2)
-      (pcase-let* ((`(,x ,y ,w ,_h) (frame-monitor-workarea (car frames)))
-                   (half (/ w 2))
-                   (`(,left ,right) (sort frames
-                                          (lambda (a b)
-                                            (< (car (frame-position a))
-                                               (car (frame-position b)))))))
+      (pcase-let* ((`(,left ,right) frames)
+                   (`(,x ,y ,w ,_h) (frame-monitor-workarea left))
+                   (half (/ w 2)))
         (mbrown-place-frame left x y half)
         (mbrown-place-frame right (+ x half) y (- w half))))))
+
+(defun mbrown-show-buffers (frames buffers)
+  "Show one buffer per frame, leaving existing splits and unused frames alone."
+  (select-frame-set-input-focus (car frames))
+  (switch-to-buffer (car buffers))
+  (when (and (cadr frames) (cadr buffers))
+    (set-window-buffer (frame-selected-window (cadr frames)) (cadr buffers)))
+  (when (cddr buffers)
+    (list-buffers-noselect nil buffers)))
+
+(defun mbrown-startup-buffers ()
+  "Look up the buffers Emacs already visited, in command-line order."
+  (let ((default-directory command-line-default-directory))
+    (seq-keep #'get-file-buffer (cdr command-line-args))))
 
 (defun mbrown-startup-frames ()
   "In a graphical session, start with two side-by-side frames."
   (when (and (display-graphic-p) (= (length (mbrown-frames)) 1))
-    (let ((left (selected-frame)))
-      (make-frame)
-      (mbrown-tile-frames)
-      (select-frame-set-input-focus left))))
-(add-hook 'window-setup-hook #'mbrown-startup-frames)
+    (let ((buffers (mbrown-startup-buffers)))
+      (if (cdr buffers)
+          (delete-other-windows)  ; undo Emacs's startup split
+        (setq buffers (list (or (car buffers) (window-buffer))
+                            (get-scratch-buffer-create))))
+      (let ((frames (list (selected-frame) (make-frame))))
+        (mbrown-tile-frames frames)
+        (mbrown-show-buffers frames buffers)))))
 
 ;; Let the `emacs' shell function (see emacs.bash) open files in this
 ;; Emacs. Only a graphical Emacs runs the server, so `emacs -nw' and
 ;; Emacs over ssh stay separate single-frame sessions.
 (when window-system
+  ;; Build the buffer list without displaying it, once the frames are ready.
+  (setq inhibit-startup-buffer-menu t)
+  (add-hook 'window-setup-hook #'mbrown-startup-frames)
   (require 'server)
   (unless (server-running-p)
     (server-start)))
