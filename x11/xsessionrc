@@ -89,13 +89,21 @@ xsession_keyboard()
         return
     fi
 
-    # The pedal is itself an X keyboard. Skip it even if udev identifies
-    # it as a full keyboard, and skip devices we can't identify.
+    # Match the pedal by USB ID first. It can look like a full keyboard.
     xinput list --short | awk -F'id=' '/\[slave +keyboard/ { print $NF + 0 }' |
     while read -r id; do
         props=$(xinput list-props "$id") || continue
         product=$(printf '%s\n' "$props" | xsession_product_id)
-        case $product in ''|"$FOOT_PEDAL_ID") continue ;; esac
+        [ -n "$product" ] || continue
+        if [ "$product" = "$FOOT_PEDAL_ID" ]; then
+            # VMware Workstation can drop left Ctrl from the X modifier
+            # map when it grabs input. Have the pedal set Ctrl directly.
+            xsession_keymap "$id" '
+                replace key <LCTL> { [ Control_L ], repeat=no,
+                    actions[Group1]=[ SetMods(modifiers=Control, clearLocks) ] };'
+            continue
+        fi
+
         node=$(printf '%s\n' "$props" | awk -F'"' '/Device Node/ { print $2 }')
         [ -n "$node" ] || continue
         udevadm info -q property "$node" | grep -qx 'ID_INPUT_KEYBOARD=1' || continue

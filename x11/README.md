@@ -4,14 +4,20 @@
 speed and keyboard mappings at X11 login. Caps Lock normally acts as Ctrl.
 
 On [foot pedal hosts](../bash/README.md#foot-pedal-hosts), left Ctrl and
-Caps Lock do nothing on full keyboards. The pedal still sends left Ctrl
-and right Ctrl still works. X11 identifies the pedal by USB ID because
-it also appears as a keyboard. This only affects your X11 session.
+Caps Lock do nothing on full keyboards. Right Ctrl still works. The pedal
+also appears as a keyboard, so `~/.xsessionrc` identifies it by USB ID.
+
+VMware Workstation [changes the host's X11 modifier map][vmware] when
+it grabs the keyboard. The pedal sets Ctrl directly with the XKB
+`SetMods` action so it still works if left Ctrl drops out of that map.
+
+[vmware]: https://community.broadcom.com/vmware-cloud-foundation/discussion/workstation-1750-enhanced-keyboard-driver-problem
 
 Install both the Bash and X11 configs on these hosts. `./packages.sh`
 includes `xkbset` so releasing the keyboard's left Ctrl won't cancel a
 held pedal. Run `xmouse` (or `xi`) in a new Bash shell to apply the
-settings without logging out. Run it again after reconnecting a keyboard.
+settings without logging out. Run it again after reconnecting the pedal
+or a keyboard.
 
 On the Kensington Orbit with Scroll Ring (`047d:2048`) and Orbit Optical
 (`047d:1022`), press left and right together for a middle click. Both

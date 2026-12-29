@@ -19,14 +19,14 @@ case $1 in
         echo 'Virtual core XTEST keyboard id=5 [slave  keyboard (3)]'
         echo "Microsoft Natural Keyboard 4000 id=$keyboard [slave  keyboard (3)]"
         echo 'Microsoft Natural Keyboard 4000 id=9 [slave  keyboard (3)]'
-        echo 'PCsensor FootSwitch Keyboard id=10 [slave  keyboard (3)]'
+        echo "PCsensor FootSwitch Keyboard id=$pedal [slave  keyboard (3)]"
         echo 'Power Button id=11 [slave  keyboard (3)]'
         ;;
     list-props)
         case $2 in
             5) exit 0 ;;
             9|"$keyboard") product='1118, 219' ;; # 045e:00db
-            10) product='13651, 45057' ;;        # 3553:b001
+            "$pedal") product='13651, 45057' ;;  # 3553:b001
             11) product='0, 1' ;;
         esac
         echo "Device Product ID (267): $product"
@@ -36,7 +36,7 @@ esac
 EOF
 cat >"$work/bin/udevadm" <<'EOF'
 #!/bin/sh
-# Only the main keyboard interface and the pedal report full keyboards.
+# The pedal may also report itself as a full keyboard.
 case $4 in
     /dev/input/event"$keyboard"|/dev/input/event10) echo ID_INPUT_KEYBOARD=1 ;;
     *) echo ID_INPUT_KEY=1 ;;
@@ -60,7 +60,7 @@ EOF
 cat >"$work/bin/xkbcomp" <<'EOF'
 #!/bin/sh
 echo "xkbcomp $*" >>"$work/log"
-cat >"$work/map"
+cat >"$work/map.$4"
 EOF
 cat >"$work/bin/xkbset" <<'EOF'
 #!/bin/sh
@@ -71,30 +71,43 @@ for cmd in xrdb xset pgrep; do ln -s /bin/true "$work/bin/$cmd"; done
 
 check_keyboard()
 {
+    local keys="$work/map.$keyboard" foot="$work/map.$pedal"
     diff -u - "$work/log" <<EOF
 xkbcomp -w 0 -i $keyboard - :test
 xkbset overlay1
+xkbcomp -w 0 -i $pedal - :test
 EOF
-    grep -q 'replace key <LCTL>.*VoidSymbol.*overlay1=<CAPS>' "$work/map"
-    grep -q 'replace key <CAPS>.*VoidSymbol' "$work/map"
-    [ "$(grep -c 'genKeyEvent=false' "$work/map")" = 2 ]
-    if grep -Eq 'ctrl\(nocaps\)|<RCTL>' "$work/map"; then exit 1; fi
+    grep -q 'replace key <LCTL>.*VoidSymbol.*overlay1=<CAPS>' "$keys"
+    grep -q 'replace key <CAPS>.*VoidSymbol' "$keys"
+    [ "$(grep -c 'genKeyEvent=false' "$keys")" = 2 ]
+    if grep -Eq 'ctrl\(nocaps\)|<RCTL>' "$keys" "$foot"; then exit 1; fi
 
-    # When XKB is installed, compile offline and check the modifier map.
+    # Ctrl must work even if Workstation drops <LCTL> from the modifier map.
+    grep -q 'replace key <LCTL>.*Control_L.*repeat=no' "$foot"
+    grep -q 'SetMods(modifiers=Control' "$foot"
+    if grep -Eq 'overlay1|VoidSymbol|Message\(' "$foot"; then exit 1; fi
+
+    # When XKB is installed, check what each device actually gets.
     if [ -x /usr/bin/xkbcomp ]; then
-        /usr/bin/xkbcomp -w 0 -xkb "$work/map" - >"$work/compiled"
+        /usr/bin/xkbcomp -w 0 -xkb "$keys" - >"$work/compiled"
         grep -q 'modifier_map Control { <RCTL> }' "$work/compiled"
         if grep -Eq 'modifier_map .*<(LCTL|CAPS)>' "$work/compiled"; then exit 1; fi
+
+        /usr/bin/xkbcomp -w 0 -xkb "$foot" - >"$work/compiled"
+        sed -n '/key <LCTL> {/,/};/p' "$work/compiled" >"$work/left"
+        grep -q 'Control_L' "$work/left"
+        grep -q 'SetMods(modifiers=Control' "$work/left"
     fi
 }
 
-# Xsession runs in sh. Reapplying from Bash must find the new device ID.
-export test_host=HaMmEr.example.test keyboard=8
+# Xsession runs in sh. Reapplying from Bash must find both new device IDs.
+export test_host=HaMmEr.example.test keyboard=8 pedal=10
 . bash/bashrc.d/00-hosts.bash
 sh -ec '. "$HOME/.xsessionrc"'
 check_keyboard
 : >"$work/log"
 keyboard=13
+pedal=14
 SSH_TTY='' bash -c '. bash/bashrc.d/55-x11.bash; xmouse'
 check_keyboard
 

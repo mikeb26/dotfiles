@@ -87,8 +87,8 @@ Run `xmouse` (or `xi`) after reconnecting a mouse or trackball. The
 `foot_pedal_hosts` in [00-hosts.bash](bashrc.d/00-hosts.bash) lists each
 lowercase short hostname and the USB vendor and product IDs of its pedal.
 On `hammer`, Bash exports `FOOT_PEDAL_ID=3553:b001` for the PCsensor
-FootSwitch. [X11](../x11/) leaves that device alone and disables left
-Ctrl and Caps Lock on the keyboards. Right Ctrl still works.
+FootSwitch. [X11](../x11/) binds the pedal to Ctrl and disables left
+Ctrl and Caps Lock on full keyboards. Right Ctrl still works.
 
 ## Private files
 
