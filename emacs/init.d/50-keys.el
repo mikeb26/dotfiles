@@ -44,6 +44,9 @@
          (save-buffers-kill-terminal)))))
 (global-set-key [f12] 'close-frame-or-kill-emacs)
 
+;; Follow the mouse between windows within a frame, as in Ghostty splits.
+(setopt mouse-autoselect-window t)
+
 ;; Scroll wheel: 10 lines, Shift+wheel a full page (like PgUp/PgDn).
 ;; Ctrl+wheel and Meta+wheel do nothing.
 (setopt mouse-wheel-scroll-amount '(10 ((shift) . nil))

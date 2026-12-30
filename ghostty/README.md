@@ -15,6 +15,7 @@ README at the top of the repository.
 F1 cycles through splits in the current tab. F2 cycles through tabs.
 F3 splits below and F4 splits to the right. Both focus the new terminal,
 just as [Emacs](../emacs/#windows-and-frames) selects the new window.
+Moving the mouse into a split focuses it.
 
 With only one split, F1 goes to the terminal program. With only one tab,
 F2 does too. Ghostty handles F3 and F4 even when running `emacs -nw`.

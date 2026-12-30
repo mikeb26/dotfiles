@@ -31,7 +31,8 @@ for where it should load; no change to init.el is needed.
 F1 cycles through windows in the current frame. F2 switches frames.
 As in [Ghostty](../ghostty/#keyboard-shortcuts), F3 opens a window below
 the selected window and F4 opens one to its right. Both select the new
-window with the same buffer and point.
+window with the same buffer and point. Moving the mouse into a window
+selects it.
 
 Use `C-x 2` or `C-x 3` to keep the original window selected. For keyboard
 macros, `C-x (` starts recording, `C-x )` stops and `C-x e` plays it back.

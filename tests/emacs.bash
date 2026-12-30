@@ -9,6 +9,7 @@ fi
 # Check the actual bindings even when a graphical display is unavailable.
 command emacs -Q --batch -l emacs/init.d/50-keys.el -l cl-lib --eval '
   (with-temp-buffer
+    (cl-assert (eq mouse-autoselect-window t))
     (cl-assert (eq (key-binding (kbd "C-x 2")) (quote split-window-below)))
     (cl-assert (eq (key-binding (kbd "C-x 3")) (quote split-window-right)))
     (switch-to-buffer (current-buffer))
