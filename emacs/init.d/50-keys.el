@@ -7,6 +7,20 @@
 (global-set-key [f1] 'other-window)
 (global-set-key [f2] 'other-frame)
 
+;; Like Ghostty, select the new window. C-x 2 and C-x 3 keep the old one.
+(defun mbrown-split-window-below ()
+  "Split the selected window and select the new window below it."
+  (interactive)
+  (select-window (split-window-below)))
+
+(defun mbrown-split-window-right ()
+  "Split the selected window and select the new window to its right."
+  (interactive)
+  (select-window (split-window-right)))
+
+(global-set-key [f3] #'mbrown-split-window-below)
+(global-set-key [f4] #'mbrown-split-window-right)
+
 (defun toggle-current-window-dedication ()
   (interactive)
   (let* ((window (selected-window))

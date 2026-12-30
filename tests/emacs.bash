@@ -1,10 +1,29 @@
 #!/bin/bash
 # Run from the repository root. Use Xvfb on a headless machine.
 set -euo pipefail
+if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then
+    exec xvfb-run -a bash "$0"
+fi
+
+# F4 then F3 should leave point in the lower right, in the same buffer.
+# Check the actual bindings even when a graphical display is unavailable.
+command emacs -Q --batch -l emacs/init.d/50-keys.el -l cl-lib --eval '
+  (with-temp-buffer
+    (cl-assert (eq (key-binding (kbd "C-x 2")) (quote split-window-below)))
+    (cl-assert (eq (key-binding (kbd "C-x 3")) (quote split-window-right)))
+    (switch-to-buffer (current-buffer))
+    (insert "some text")
+    (goto-char 4)
+    (let ((left (selected-window)))
+      (call-interactively (key-binding [f4]))
+      (let ((right (selected-window)))
+        (cl-assert (eq right (window-in-direction (quote right) left)))
+        (call-interactively (key-binding [f3]))
+        (cl-assert (eq (selected-window) (window-in-direction (quote below) right)))
+        (cl-assert (eq (current-buffer) (window-buffer left)))
+        (cl-assert (= (point) 4)))))'
+
 if [ -z "${DISPLAY:-}" ]; then
-    if command -v xvfb-run >/dev/null; then
-        exec xvfb-run -a bash "$0"
-    fi
     echo "Skipping graphical Emacs tests without a display or xvfb-run." >&2
     exit 0
 fi

@@ -53,6 +53,12 @@ gtk-custom-css = ~/.config/ghostty/tab-style.css
 keybind = ctrl+,=unbind
 keybind = ctrl+shift+i=unbind
 
+# Match Emacs windows and frames.
+keybind = f3=new_split:down
+keybind = f4=new_split:right
+keybind = ctrl+shift+e=unbind
+keybind = ctrl+shift+o=unbind
+
 # Font size (+ and = both increase it)
 keybind = ctrl++=unbind
 keybind = ctrl+==unbind

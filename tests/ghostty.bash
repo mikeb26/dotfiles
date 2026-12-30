@@ -20,9 +20,15 @@ sed -E '
     /=(increase|decrease|reset)_font_size(:|$)/d
     /=(new_window|new_tab|close_tab|quit|toggle_fullscreen)(:|$)/d
     /=(move_tab|goto_tab|last_tab)(:|$)/d
+    /=(new_split:down|new_split:right)$/d
     /^keybind = ctrl\+(shift\+)?tab=/b
     /=(previous_tab|next_tab)$/d
-' "$work/defaults" | diff -u - "$work/active"
+' "$work/defaults" >"$work/expected"
+cat >>"$work/expected" <<'KEYS'
+keybind = f3=new_split:down
+keybind = f4=new_split:right
+KEYS
+sort "$work/expected" | diff -u - "$work/active"
 
 # Match exact actions, including arguments such as the export format.
 # The last equals sign separates the trigger from the action, even for Ctrl+=.

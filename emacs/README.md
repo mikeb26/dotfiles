@@ -26,6 +26,16 @@ Each init.d file loads on its own, so an error in one shows up in
 `*Warnings*` and the rest still load. Add a file by giving it a number
 for where it should load; no change to init.el is needed.
 
+## Windows and frames
+
+F1 cycles through windows in the current frame. F2 switches frames.
+As in [Ghostty](../ghostty/#keyboard-shortcuts), F3 opens a window below
+the selected window and F4 opens one to its right. Both select the new
+window with the same buffer and point.
+
+Use `C-x 2` or `C-x 3` to keep the original window selected. For keyboard
+macros, `C-x (` starts recording, `C-x )` stops and `C-x e` plays it back.
+
 ## Opening files from the shell
 
 `emacs main.go go.mod README.md` shows `main.go` on the left with focus
