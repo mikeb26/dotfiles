@@ -61,7 +61,9 @@ if [ "$1" = restore ]; then
     exit
 fi
 
+starting=
 if [ -z "$window" ]; then
+    starting=1
     ghostty 9>&- &
 fi
 # A graphical Emacs may already be starting up or busy with another client.
@@ -85,6 +87,32 @@ trap restore ERR
 rectangle=$(client '(mbrown-ghostty-split)')
 # emacsclient prints the work area as a Lisp list (X Y WIDTH HEIGHT).
 read -r x y width height <<<"${rectangle:1:-1}"
-wmctrl -ir "$window" -b remove,maximized_vert,maximized_horz
-wmctrl -ir "$window" -e "0,$x,$y,$width,$height"
+
+# Let Ghostty take focus before unmaximizing. GTK can otherwise report
+# the smaller shadow of an inactive window while Ghostty starts.
 wmctrl -iR "$window"
+for _ in {1..40}; do
+    if xprop -id "$window" _NET_WM_STATE | grep -qw _NET_WM_STATE_FOCUSED; then break; fi
+    sleep .025
+done
+wmctrl -ir "$window" -b remove,maximized_vert,maximized_horz
+
+# wmctrl sizes the whole X window. Expand it so GTK's transparent shadows
+# fall outside the requested rectangle. GTK updates the margins after
+# unmaximizing. Without a compositor only a new Ghostty needs time to
+# finish applying its startup size.
+if [ -n "$starting" ] || client "(x-selection-exists-p '_NET_WM_CM_S0)" | grep -qx t; then
+    for _ in {1..40}; do
+        extents=$(xprop -id "$window" _GTK_FRAME_EXTENTS)
+        if [[ $extents == *"(CARDINAL) = "* && $extents != *" = 0, 0, 0, 0" ]]; then
+            IFS=', ' read -r left right top bottom <<<"${extents#*= }"
+            x=$((x - left))
+            y=$((y - top))
+            width=$((width + left + right))
+            height=$((height + top + bottom))
+            break
+        fi
+        sleep .025
+    done
+fi
+wmctrl -ir "$window" -e "0,$x,$y,$width,$height"

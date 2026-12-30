@@ -74,7 +74,8 @@ ln -s "$PWD/fonts/JetBrownsMono" "$HOME/.local/share/fonts/"
 cd "$HOME"
 echo '(load (expand-file-name "init.d/40-frames.el" user-emacs-directory))' >.emacs.d/init.el
 export EMACS_SOCKET_NAME=$HOME/emacs/server LIBGL_ALWAYS_SOFTWARE=1
-xfwm4 --compositor=off &
+# GTK draws its shadows inside the Ghostty window on a composited desktop.
+xfwm4 --compositor=on &
 for _ in {1..100}; do
     if wmctrl -d | grep -q 'WA:'; then break; fi
     sleep .05
@@ -89,11 +90,26 @@ check_layout()
 {
     local n=$1 x=$2 width=$3 actual
     for _ in {1..100}; do
-        actual=$(wmctrl -lxG | awk -v id="$terminal" '
+        # Wait for GTK to add or remove the shadows, then measure the
+        # visible window. The initial X geometry alone can look correct.
+        actual=$({
+            xprop -id "$terminal" _GTK_FRAME_EXTENTS
+            wmctrl -lxG
+        } | awk -v id="$terminal" '
+            /^_GTK_FRAME_EXTENTS.* = / {
+                left=$3+0; right=$4+0; top=$5+0; bottom=$6+0
+            }
             $7 == "emacs.Emacs" {n++}
             $7 == "ghostty.com.mitchellh.ghostty" {g++}
-            $1 == id {x=$3; y=$4; w=$5; h=$6}
-            END {print n, g, x, y, w, h}')
+            $1 == id {
+                x=$3+left; y=$4+top
+                w=$5-left-right; h=$6-top-bottom
+            }
+            END {
+                if (n == 1 && !left) exit
+                if (n == 2 && left) exit
+                print n, g, x, y, w, h
+            }')
         if [ "$actual" = "$n 1 $x 0 $width $height" ] &&
             xprop -id "$terminal" _NET_WM_STATE | grep -qw _NET_WM_STATE_FOCUSED; then
             return
@@ -101,6 +117,7 @@ check_layout()
         sleep .05
     done
     wmctrl -lxG >&2
+    xprop -id "$terminal" _GTK_FRAME_EXTENTS _NET_WM_STATE >&2
     return 1
 }
 # With an odd width, the right half gets the extra pixel.
@@ -109,6 +126,8 @@ check_layout 1 640 641
 check_layout 1 640 641
 "$layout" restore
 check_layout 2 0 1281
+"$layout" split
+check_layout 1 640 641
 emacsclient -e '(kill-emacs 0)'
 SESSION
 then
