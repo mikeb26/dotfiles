@@ -12,10 +12,12 @@ README at the top of the repository.
 
 ## Keyboard shortcuts
 
+F1 cycles through splits in the current tab. F2 cycles through tabs.
 F3 splits below and F4 splits to the right. Both focus the new terminal,
 just as [Emacs](../emacs/#windows-and-frames) selects the new window.
 
-Ghostty handles F3 and F4 even when running `emacs -nw`.
+With only one split, F1 goes to the terminal program. With only one tab,
+F2 does too. Ghostty handles F3 and F4 even when running `emacs -nw`.
 Use `C-x 2` and `C-x 3` to split inside terminal Emacs.
 
 [LXQt](../lxqt/) opens a tab with Ctrl+Alt+T. Ctrl+Tab and Ctrl+Shift+Tab

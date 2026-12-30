@@ -14,17 +14,24 @@ ghostty +validate-config
 ghostty +list-keybinds --plain --default | sort >"$work/defaults"
 ghostty +list-keybinds --plain | sort >"$work/active"
 
+# Ghostty 1.4 omits the performable prefix from +list-keybinds.
+for key in f1 f2; do
+    grep -q "^keybind = performable:$key=" "$HOME/.config/ghostty/config.ghostty"
+done
+
 # Compare by action so we catch alternate triggers such as Alt+digit_1.
 sed -E '
     /=(open_config|inspector|write_screen_file):/d
     /=(increase|decrease|reset)_font_size(:|$)/d
     /=(new_window|new_tab|close_tab|quit|toggle_fullscreen)(:|$)/d
     /=(move_tab|goto_tab|last_tab)(:|$)/d
-    /=(new_split:down|new_split:right)$/d
+    /=(goto_split:next|new_split:down|new_split:right)$/d
     /^keybind = ctrl\+(shift\+)?tab=/b
     /=(previous_tab|next_tab)$/d
 ' "$work/defaults" >"$work/expected"
 cat >>"$work/expected" <<'KEYS'
+keybind = f1=goto_split:next
+keybind = f2=next_tab
 keybind = f3=new_split:down
 keybind = f4=new_split:right
 KEYS

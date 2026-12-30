@@ -53,9 +53,13 @@ gtk-custom-css = ~/.config/ghostty/tab-style.css
 keybind = ctrl+,=unbind
 keybind = ctrl+shift+i=unbind
 
-# Match Emacs windows and frames.
+# Match Emacs windows and frames. Pass F1 or F2 through when there is
+# no other split or tab to select.
+keybind = performable:f1=goto_split:next
+keybind = performable:f2=next_tab
 keybind = f3=new_split:down
 keybind = f4=new_split:right
+keybind = super+ctrl+]=unbind
 keybind = ctrl+shift+e=unbind
 keybind = ctrl+shift+o=unbind
 
