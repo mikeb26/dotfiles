@@ -7,6 +7,7 @@ theme = "ghostty-ayu"
 notifications = false
 resume_cwd = "session"
 fullscreen_transcript = true
+copy_on_select = "always"
 terminal_title = ["app-name", "project-name", "thread-name"]
 status_line = [
     "model-with-reasoning", "current-dir", "thread-name", "branch-changes",
