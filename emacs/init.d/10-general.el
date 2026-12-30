@@ -49,11 +49,10 @@
     (gui-select-text text)))
 (setq interprogram-cut-function #'mbrown-select-text)
 
-;; emacs -nw: send copies and kills to the real clipboard through the
-;; terminal (OSC 52, which Ghostty supports, also over ssh). Emacs
-;; doesn't read the clipboard this way; paste into it with Ghostty's
-;; paste key.
-(setq xterm-extra-capabilities '(modifyOtherKeys reportBackground setSelection))
+;; In emacs -nw, use OSC 52 to read and write the clipboard through
+;; Ghostty, including over SSH.
+(setq xterm-extra-capabilities
+      '(modifyOtherKeys reportBackground getSelection setSelection))
 
 ;; make scripts that start with #! executable when saved
 (add-hook 'after-save-hook #'executable-make-buffer-file-executable-if-script-p)
