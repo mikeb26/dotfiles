@@ -15,6 +15,7 @@ window-height = 50
 maximize = true
 cursor-style = block
 copy-on-select = both
+app-notifications = no-clipboard-copy
 # The default, a menu, also selects (and so copies) the word under the
 # mouse. This turns off both.
 right-click-action = ignore
