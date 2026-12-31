@@ -23,6 +23,12 @@ replaces. Quit Claude Code first, since a running one may write
 `settings.json` sets the theme and model effort for every project.
 It disables notifications and omits attribution and session links
 from commits and pull requests.
+
+The whole machine is a sandbox, so `permissions.defaultMode` starts
+every session in bypass mode, which runs tools without approval prompts.
+`skipDangerousModePermissionPrompt` accepts that mode's warning in
+advance, which background sessions need.
+
 The installer merges these keys and the squash hook into a local
 `~/.claude/settings.json` in both modes. It preserves other local
 settings and hooks. Keep tokens out of the repository file.
