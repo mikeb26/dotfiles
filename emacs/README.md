@@ -37,6 +37,16 @@ selects it.
 Use `C-x 2` or `C-x 3` to keep the original window selected. For keyboard
 macros, `C-x (` starts recording, `C-x )` stops and `C-x e` plays it back.
 
+## Clipboard
+
+In `emacs -nw`, including over SSH, kills and copies go to the desktop
+clipboard through Ghostty. Use `C-y` to yank from the Emacs kill ring
+and Ctrl+Shift+V to paste from another app. This keeps Ghostty's
+clipboard permission dialog from interrupting a kill or yank.
+
+In graphical Emacs, `C-y` also picks up text copied in another app.
+If a kill replaces that text, `C-y M-y` brings it back.
+
 ## Opening files from the shell
 
 `emacs main.go go.mod README.md` shows `main.go` on the left with focus

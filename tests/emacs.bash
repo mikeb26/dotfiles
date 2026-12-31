@@ -24,16 +24,37 @@ command emacs -Q --batch -l emacs/init.d/50-keys.el -l cl-lib --eval '
         (cl-assert (eq (current-buffer) (window-buffer left)))
         (cl-assert (= (point) 4)))))'
 
-if [ -z "${DISPLAY:-}" ]; then
-    echo "Skipping graphical Emacs tests without a display or xvfb-run." >&2
-    exit 0
-fi
-
 work=$(mktemp -d)
 pid=
 trap 'if [ -n "$pid" ]; then kill "$pid" || true; fi; rm -rf -- "$work"' EXIT
 export HOME=$work XDG_RUNTIME_DIR=$work EMACS_SOCKET_NAME=$work/emacs/server
 export WAYLAND_DISPLAY=
+
+# Capture what a real emacs -nw sends to the terminal. Two C-k presses
+# should copy "one\n" to the clipboard, and C-y should put it back.
+cat >"$HOME/.emacs" <<'EL'
+(load-file "emacs/init.d/10-general.el")
+(setq xterm-query-timeout 0.01 xterm-query-redisplay-timeout 0.01)
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (execute-kbd-macro (kbd "one RET two M-< C-k C-k C-y"))
+            (kill-emacs (if (equal (buffer-string) "one\ntwo") 0 1))))
+EL
+TERM=xterm-256color timeout 10 script -qec 'emacs -nw --no-site-file' /dev/null \
+    </dev/null >"$work/tty"
+# OSC 52 writes "one\n" in base64 to CLIPBOARD and PRIMARY. A ? requests a read.
+grep -Fq $'\e]52;c;b25lCg==\a' "$work/tty"
+grep -Fq $'\e]52;p;b25lCg==\a' "$work/tty"
+if grep -Eq $'\e]52;[^;]*;[?]' "$work/tty"; then
+    echo "Terminal Emacs requested a clipboard read" >&2
+    exit 1
+fi
+
+if [ -z "${DISPLAY:-}" ]; then
+    echo "Skipping graphical Emacs tests without a display or xvfb-run." >&2
+    exit 0
+fi
+
 . emacs/emacs.bash
 frames=$PWD/emacs/init.d/40-frames.el
 cd "$work"

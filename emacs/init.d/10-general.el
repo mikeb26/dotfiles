@@ -29,18 +29,14 @@
 (save-place-mode 1)
 (savehist-mode 1)
 
-;; One clipboard: kills and copies go to the system clipboard (the
-;; default). Before a kill replaces something copied in another app,
-;; save that text in the kill ring so M-y can still reach it, and don't
-;; store the same text twice in a row.
+;; In graphical Emacs, save the old clipboard text in the kill ring
+;; before replacing it so M-y can still reach it.
 (setq save-interprogram-paste-before-kill t)
 (setq kill-do-not-save-duplicates t)
 
 ;; Like Ghostty's copy-on-select = both: selecting with the mouse copies,
 ;; and every copy or kill sets both the clipboard and X's primary
-;; selection, so middle-click and C-y paste the same text. C-y reads
-;; only the clipboard, and a keyboard selection (C-SPC) copies nothing
-;; until you M-w.
+;; selection. A keyboard selection (C-SPC) copies nothing until you M-w.
 (setq mouse-drag-copy-region t)
 (setq select-active-regions nil)
 (defun mbrown-select-text (text)
@@ -49,10 +45,11 @@
     (gui-select-text text)))
 (setq interprogram-cut-function #'mbrown-select-text)
 
-;; In emacs -nw, use OSC 52 to read and write the clipboard through
-;; Ghostty, including over SSH.
-(setq xterm-extra-capabilities
-      '(modifyOtherKeys reportBackground getSelection setSelection))
+;; In emacs -nw, use OSC 52 only for writes, including over SSH.
+;; With getSelection, even C-k reads the clipboard. Ghostty's permission
+;; dialog interrupts the read and Emacs can insert the reply as keystrokes.
+;; C-y yanks from the kill ring. Use Ctrl+Shift+V for the desktop clipboard.
+(setq xterm-extra-capabilities '(modifyOtherKeys reportBackground setSelection))
 
 ;; make scripts that start with #! executable when saved
 (add-hook 'after-save-hook #'executable-make-buffer-file-executable-if-script-p)
