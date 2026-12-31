@@ -3,6 +3,9 @@ if [ -z "${HOST:-}" ] || is_root_host; then
     return 0
 fi
 
+# we run claude code and codex only in sandbox VMs, so nuke all the permissions checking
+export CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1
+
 if type -P codex >/dev/null; then
     # Open the command center with bare codex. Pass prompts and commands through.
     codex()

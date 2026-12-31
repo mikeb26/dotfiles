@@ -29,6 +29,11 @@ every session in bypass mode, which runs tools without approval prompts.
 `skipDangerousModePermissionPrompt` accepts that mode's warning in
 advance, which background sessions need.
 
+Bypass mode still asks before an `rm` that might remove a critical path,
+such as the home directory. Only an environment variable turns that off,
+so [`23-ai.bash`](../bash/bashrc.d/23-ai.bash) exports it. Install the
+`bash` part too, and start Claude Code from a new shell.
+
 The installer merges these keys and the squash hook into a local
 `~/.claude/settings.json` in both modes. It preserves other local
 settings and hooks. Keep tokens out of the repository file.

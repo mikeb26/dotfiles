@@ -76,6 +76,7 @@ ln -s /bin/true "$work/bin/codex"
 check_bash()
 (
     local dir=$2
+    unset CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS
     . "$dir/00-hosts.bash"
     . "$dir/22-completion.bash"
     if [ -f "$dir/23-ai.bash" ]; then
@@ -84,9 +85,11 @@ check_bash()
     [ "${bashgpt_loaded:-}" = yes ]
     if [ "$1" = root ]; then
         if declare -F codex >/dev/null || complete -p codex 2>/dev/null; then exit 1; fi
+        [ -z "${CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS:-}" ]
     else
         declare -F codex >/dev/null
         complete -p codex >/dev/null
+        [ "$CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS" = 1 ]
     fi
 )
 check_bash root "$HOME/.bashrc.d"

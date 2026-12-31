@@ -16,7 +16,7 @@ bashrc.d/
   20-sysinfo.bash  host summary, started in the background
   21-shell.bash    history, shell options, limits
   22-completion.bash  bash-completion, git prompt, aws, BashGPT
-  23-ai.bash       Codex command center and completion
+  23-ai.bash       Codex command center and completion, Claude Code rm prompts
   25-aws-accounts.bash  names for AWS accounts, not checked in
   30-prompt.bash   [host aws:account]:dir (git)$ prompt
   40-aliases.bash  general aliases, colored man pages
@@ -77,7 +77,8 @@ On [root hosts](../README.md#root-hosts), the installer skips
 `23-ai.bash` in copy mode and the file returns immediately in link mode.
 Elsewhere, `codex` opens the command center (`codex agents`).
 If you supply arguments, `codex` passes them through unchanged. The
-first Tab loads `codex completion bash`.
+first Tab loads `codex completion bash`. The file also turns off
+[Claude Code's `rm` prompts](../claude/README.md#settings).
 
 Run `xmouse` (or `xi`) after reconnecting a mouse or trackball. The
 [X11 settings](../x11/README.md) define button mappings and pointer speed.
