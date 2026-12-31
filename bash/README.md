@@ -27,7 +27,7 @@ bashrc.d/
   65-bopmatic.bash Bopmatic development, not checked in
   75-games.bash    games
   75-sysctl.bash   kernel settings to have, and sysctlcheck
-  80-checks.bash   warnings: Dropbox, kernel settings, ~/.bash_creds
+  80-checks.bash   Dropbox (root hosts only), kernel settings, ~/.bash_creds
   99-sysinfo.bash  prints the host summary
   NN-local*.bash   per-machine settings, not checked in
 ```

@@ -1,9 +1,7 @@
 # Warn about system settings that need fixing.
 
-# warn if dropbox isn't started, except on these hosts (short names)
-dropboxSkipHosts=()
-if [[ " ${dropboxSkipHosts[*]} " != *" $HOST "* ]]
-then
+# Only root hosts need Dropbox running.
+if [ -n "${HOST:-}" ] && is_root_host; then
     if [ -x "/usr/bin/dropbox" ]
     then
         DROPSTS=`/usr/bin/dropbox status`
